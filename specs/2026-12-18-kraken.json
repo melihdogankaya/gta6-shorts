@@ -1,0 +1,16 @@
+{
+  "slug": "2026-12-18-kraken",
+  "theme": "ocean",
+  "voice": "am_michael",
+  "highlight": ["kraken", "gloriana", "key", "sunken", "ship", "leviathan", "map", "static"],
+  "scenes": [
+    {"text": "Last time, we found the Leviathan. But something bigger is hiding in GTA 6's ocean.", "type": "hook", "title": "GTA 6", "subtitle": "PART 2: THE KRAKEN", "motif": "skeleton", "motif_alpha": 0.5},
+    {"text": "A giant Kraken, and it's not marked on your map either.", "type": "pill", "pill": "NOT ON THE MAP", "motif": "tentacles", "motif_alpha": 0.7},
+    {"text": "Head for the deep water southeast of Gloriana Key, off Leonida's southern coast.", "type": "map", "region": "Leonida", "place": "Gloriana Key", "direction": "southeast", "marker": "DIVE HERE"},
+    {"text": "Dive down, and you'll find a sunken ship.", "type": "plain", "motif": ["shipwreck", "diver"], "dark": true},
+    {"text": "Wrapped around it is a massive sea creature. Tentacles coiled around the hull.", "type": "bigtext", "big": "KRAKEN", "small": "WRAPPED AROUND A SUNKEN SHIP", "color": "pink", "motif": "kraken"},
+    {"text": "Good news: it can't attack you. It's a static easter egg, so swim right up to it.", "type": "checklist", "items": [["Static easter egg", true], ["Can attack you", false], ["Safe to swim up close", true]], "motif": "kraken", "motif_alpha": 0.35},
+    {"text": "So that's two sea monsters Rockstar hid off the map. How many more are down there?", "type": "reveal", "items": [{"text": "LEVIATHAN", "color": "orange"}, {"text": "KRAKEN", "color": "pink"}, {"text": "???", "color": "teal"}], "motif": "tentacles", "motif_alpha": 0.5},
+    {"text": "Follow for more GTA 6 secrets.", "type": "cta", "big": "MORE SECRETS", "button": "FOLLOW", "motif": "kraken", "motif_alpha": 0.6}
+  ]
+}

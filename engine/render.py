@@ -1,0 +1,424 @@
+"""MD's GtaVI Shorts renderer: spec.json + timings.json -> silent 1080x1920 30fps mp4.
+
+usage:
+  python3 -I render.py spec.json timings.json out.mp4
+  python3 -I render.py spec.json timings.json still --stills 1.5 6 12   (PNG previews)
+
+All art is original vector drawing (no game footage, no Rockstar logos/characters).
+See SPEC.md for the spec format.
+"""
+import json, math, random, subprocess, sys
+import cairocffi as cairo
+
+W, H, FPS = 1080, 1920, 30
+spec = json.load(open(sys.argv[1]))
+tim = json.load(open(sys.argv[2]))
+OUT = sys.argv[3]
+STILLS = [float(x) for x in sys.argv[5:]] if len(sys.argv) > 4 and sys.argv[4] == "--stills" else None
+LINES, DUR, SCENES = tim["lines"], tim["duration"], spec["scenes"]
+assert len(LINES) == len(SCENES), "timings and scenes differ in length"
+
+NAVY = (0.027, 0.07, 0.13); DEEP = (0.01, 0.03, 0.06)
+TEAL = (0.10, 0.83, 0.77); PINK = (1.0, 0.31, 0.60); ORANGE = (1.0, 0.70, 0.28)
+BONE = (0.93, 0.88, 0.78); WHITE = (1, 1, 1); INK = (0.02, 0.05, 0.08); PANEL = (0.02, 0.09, 0.14)
+COLORS = {"teal": TEAL, "pink": PINK, "orange": ORANGE, "white": WHITE}
+FONT, FONT2 = "Inter Black", "Inter ExtraBold"
+THEME = spec.get("theme", "ocean")
+HL = {w.lower() for w in spec.get("highlight", [])}
+
+def ease(x):
+    x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+def back(x):
+    x = max(0.0, min(1.0, x)); c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+def col(name, default=WHITE):
+    return COLORS.get(name, default) if isinstance(name, str) else default
+
+def text(cr, s, x, y, size, color=WHITE, font=FONT, anchor="c", stroke=10, alpha=1.0, maxw=None):
+    cr.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    cr.set_font_size(size)
+    xb, yb, tw, th, xa, ya = cr.text_extents(s)
+    if maxw and tw > maxw:
+        return text(cr, s, x, y, size * maxw / tw, color, font, anchor, stroke, alpha)
+    px = x - tw / 2 - xb if anchor == "c" else x - xb if anchor == "l" else x - tw - xb
+    cr.new_path(); cr.move_to(px, y); cr.text_path(s)
+    if stroke:
+        cr.set_source_rgba(0, 0, 0, 0.85 * alpha); cr.set_line_width(stroke); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
+    cr.set_source_rgba(*color, alpha); cr.fill()
+    return tw
+
+def rrect(cr, x, y, w, h, r):
+    cr.new_path()
+    cr.arc(x + w - r, y + r, r, -math.pi / 2, 0); cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi); cr.arc(x + r, y + r, r, math.pi, 3 * math.pi / 2); cr.close_path()
+
+def pill_text(cr, s, cx, cy, size, bg, fg=WHITE, k=1.0, rot=0.0):
+    if k <= 0: return
+    cr.save(); cr.translate(cx, cy); cr.rotate(rot); cr.scale(k, k)
+    cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(size)
+    tw = min(cr.text_extents(s)[2], W - 200); h = size * 1.9; w = tw + size * 1.6
+    rrect(cr, -w / 2, -h / 2, w, h, h / 2); cr.set_source_rgb(*bg); cr.fill()
+    text(cr, s, 0, size * 0.36, size, fg, FONT, stroke=0, maxw=W - 200)
+    cr.restore()
+
+random.seed(7)
+BUBBLES = [(random.uniform(0, W), random.uniform(0, H), random.uniform(3, 11), random.uniform(40, 120)) for _ in range(60)]
+DUST = [(random.uniform(0, W), random.uniform(0, H), random.uniform(1, 2.5)) for _ in range(110)]
+BUILDINGS = []
+x = -20
+while x < W + 40:
+    w = random.uniform(60, 150); BUILDINGS.append((x, w, random.uniform(250, 760), random.random())); x += w + random.uniform(4, 16)
+PALMS = [(120, 1.0), (930, 1.15), (300, 0.7), (780, 0.75)]
+
+# ---------------- themes ----------------
+def bg_ocean(cr, t, dark):
+    g = cairo.LinearGradient(0, 0, 0, H)
+    top = tuple(a * (1 - dark) + b * dark for a, b in zip((0.04, 0.22, 0.32), (0.02, 0.05, 0.08)))
+    g.add_color_stop_rgb(0, *top); g.add_color_stop_rgb(0.55, *NAVY); g.add_color_stop_rgb(1, *DEEP)
+    cr.set_source(g); cr.paint()
+    for i in range(6):
+        sw = math.sin(t * 0.4 + i * 1.3) * 60; x = 120 + i * 170 + sw
+        rg = cairo.LinearGradient(0, 0, 0, H * 0.8)
+        rg.add_color_stop_rgba(0, 0.6, 0.95, 1, 0.10 * (1 - dark)); rg.add_color_stop_rgba(1, 0.6, 0.95, 1, 0)
+        cr.new_path(); cr.move_to(x - 30, 0); cr.line_to(x + 40, 0); cr.line_to(x + 230 + sw, H * 0.8); cr.line_to(x + 90 + sw, H * 0.8); cr.close_path()
+        cr.set_source(rg); cr.fill()
+    for (x, y, r) in DUST:
+        cr.new_path(); cr.arc(x + math.sin(t + y) * 6, (y - t * 12) % H, r, 0, 2 * math.pi); cr.set_source_rgba(0.7, 0.95, 1, 0.25); cr.fill()
+    for i, (x, y, r, sp) in enumerate(BUBBLES):
+        cr.new_path(); cr.arc(x + math.sin(t * 2 + i) * 8, (y - t * sp) % (H + 40), r, 0, 2 * math.pi)
+        cr.set_source_rgba(0.8, 0.97, 1, 0.45); cr.set_line_width(2); cr.stroke()
+
+def bg_city(cr, t, dark):
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, 0.05, 0.03, 0.12); g.add_color_stop_rgb(0.6, 0.12, 0.05, 0.20); g.add_color_stop_rgb(1, 0.03, 0.02, 0.06)
+    cr.set_source(g); cr.paint()
+    cr.set_line_width(2)
+    for i in range(0, H, 80):  # faint grid
+        cr.new_path(); cr.move_to(0, i); cr.line_to(W, i); cr.set_source_rgba(*TEAL, 0.05); cr.stroke()
+    for i in range(0, W, 80):
+        cr.new_path(); cr.move_to(i, 0); cr.line_to(i, H); cr.set_source_rgba(*TEAL, 0.05); cr.stroke()
+    base = H - 260
+    for (x, w, h, r) in BUILDINGS:
+        cr.rectangle(x, base - h, w, h + 260); cr.set_source_rgb(0.04, 0.03, 0.09); cr.fill()
+        cr.new_path(); cr.move_to(x, base - h); cr.line_to(x + w, base - h); cr.set_source_rgba(*(PINK if r > 0.5 else TEAL), 0.8); cr.set_line_width(3); cr.stroke()
+        for wy in range(int(base - h + 30), int(base), 46):
+            for wx in range(int(x + 14), int(x + w - 14), 30):
+                if (wx * 7 + wy * 13) % 5 == 0 and (math.sin(t * 0.7 + wx + wy) > -0.6):
+                    cr.rectangle(wx, wy, 12, 18); cr.set_source_rgba(1, 0.85, 0.5, 0.55); cr.fill()
+    if dark:
+        cr.set_source_rgba(0, 0, 0, 0.5 * dark); cr.paint()
+
+def palm(cr, x, s, t):
+    cr.save(); cr.translate(x, H - 200); cr.scale(s, s)
+    cr.new_path(); cr.move_to(-10, 0); cr.curve_to(-30, -200, 20, -420, 40, -600); cr.line_to(56, -598); cr.curve_to(40, -420, 10, -200, 14, 0); cr.close_path()
+    cr.set_source_rgb(0.06, 0.02, 0.08); cr.fill()
+    for k in range(7):
+        a = -math.pi / 2 + (k - 3) * 0.55 + math.sin(t * 1.2 + k) * 0.04
+        cr.new_path(); cr.move_to(48, -600)
+        ex, ey = 48 + math.cos(a) * 260, -600 + math.sin(a) * 260 + 120
+        cr.curve_to(48 + math.cos(a) * 120, -600 + math.sin(a) * 150, ex - 20, ey - 60, ex, ey)
+        cr.set_line_width(26); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    cr.restore()
+
+def bg_sunset(cr, t, dark):
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, 0.10, 0.06, 0.25); g.add_color_stop_rgb(0.45, 0.85, 0.25, 0.45); g.add_color_stop_rgb(0.7, 1.0, 0.62, 0.35); g.add_color_stop_rgb(1, 0.15, 0.05, 0.15)
+    cr.set_source(g); cr.paint()
+    cy = H * 0.66
+    cr.new_path(); cr.arc(W / 2, cy, 300, math.pi, 2 * math.pi); cr.close_path(); cr.set_source_rgba(1, 0.85, 0.45, 0.9); cr.fill()
+    for i in range(6):
+        cr.rectangle(0, cy - 40 - i * 46, W, 10 + i * 2); cr.set_source_rgba(1, 0.45, 0.55, 0.0 + 0.5 * (i < 4)); cr.fill()
+    cr.rectangle(0, cy, W, H - cy); cr.set_source_rgb(0.10, 0.04, 0.12); cr.fill()
+    for (x, s) in PALMS: palm(cr, x, s, t)
+    cr.set_source_rgba(0, 0, 0, 0.28 + 0.5 * dark); cr.paint()
+
+THEMES = {"ocean": bg_ocean, "city": bg_city, "sunset": bg_sunset}
+
+# ---------------- motifs (original drawings) ----------------
+def bone_stroke(cr, w, a, hl=0.0):
+    c = tuple(b * (1 - hl) + p * hl for b, p in zip(BONE, ORANGE))
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    cr.set_source_rgba(*c, 0.18 * a); cr.set_line_width(w * 3.2); cr.stroke_preserve()
+    cr.set_source_rgba(*c, a); cr.set_line_width(w); cr.stroke()
+
+def spine_pt(u):
+    p0, p1, p2, p3 = (0, 0), (260, -120), (520, 90), (860, -30)
+    return ((1-u)**3*p0[0]+3*(1-u)**2*u*p1[0]+3*(1-u)*u*u*p2[0]+u**3*p3[0], (1-u)**3*p0[1]+3*(1-u)**2*u*p1[1]+3*(1-u)*u*u*p2[1]+u**3*p3[1])
+
+def m_skeleton(cr, t, k, a=1.0, cy=1000, s=0.8):
+    cr.save(); cr.translate(W / 2, cy); cr.rotate(-0.1); cr.scale(s, s); cr.translate(-310, 0)
+    cr.new_path(); cr.move_to(10, -40); cr.curve_to(-80, -60, -200, -40, -300, -5); cr.line_to(-300, 8); cr.curve_to(-200, 20, -90, 40, 10, 45); cr.curve_to(40, 30, 45, -25, 10, -40); bone_stroke(cr, 7, a)
+    cr.new_path(); cr.arc(-40, -12, 18, 0, 2 * math.pi); bone_stroke(cr, 5, a)
+    cr.new_path(); cr.move_to(-290, 30); cr.curve_to(-180, 55, -60, 70, 20, 60); bone_stroke(cr, 6, a)
+    for i in range(13):
+        x = -280 + i * 21; cr.new_path(); cr.move_to(x, 10 + i * 1.6); cr.line_to(x + 6, 30 + i * 1.6); cr.line_to(x + 12, 12 + i * 1.6); bone_stroke(cr, 3, a)
+    cr.new_path(); pts = [spine_pt(i / 60) for i in range(61)]; cr.move_to(*pts[0])
+    for p in pts[1:]: cr.line_to(*p)
+    bone_stroke(cr, 6, a)
+    for i in range(11):
+        u = 0.12 + i * 0.03; x, y = spine_pt(u); d = 150 * math.sin(math.pi * (i + 1) / 12)
+        cr.new_path(); cr.move_to(x, y); cr.curve_to(x - 40, y + d * 0.5, x - 10, y + d, x + 30, y + d * 0.95); bone_stroke(cr, 5, a)
+    for (u, sg, L) in [(0.16, 1, 200), (0.2, -1, 170), (0.5, 1, 170), (0.54, -1, 140)]:
+        x, y = spine_pt(u); ang = math.radians(115 if sg > 0 else 140) + math.sin(t * 1.5 + u * 10) * 0.05
+        ex, ey = x + math.cos(ang) * L * 0.4, y + math.sin(ang) * L * 0.4
+        cr.new_path(); cr.move_to(x, y); cr.line_to(ex, ey); bone_stroke(cr, 6, a)
+        for j in range(-2, 3):
+            a2 = ang + j * 0.12; cr.new_path(); cr.move_to(ex, ey); cr.line_to(ex + math.cos(a2) * L * 0.6, ey + math.sin(a2) * L * 0.6); bone_stroke(cr, 4, a)
+    cr.restore()
+
+def m_diver(cr, t, k, a=1.0, x=760, y=560, s=1.4):
+    cr.save(); cr.translate(x + math.sin(t) * 18, y + math.cos(t * 0.8) * 10); cr.scale(s, s); cr.set_source_rgba(0.30, 0.45, 0.55, a)
+    cr.new_path(); cr.arc(0, 0, 16, 0, 2 * math.pi); cr.fill(); rrect(cr, -14, 14, 28, 60, 12); cr.fill(); rrect(cr, 12, 16, 12, 44, 6); cr.fill()
+    cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.move_to(-6, 72); cr.line_to(-18, 120); cr.move_to(6, 72); cr.line_to(14, 120); cr.stroke()
+    cr.move_to(-18, 120); cr.line_to(-34, 150); cr.move_to(14, 120); cr.line_to(24, 152); cr.set_line_width(14); cr.stroke()
+    cr.move_to(-10, 30); cr.line_to(-40, 10); cr.set_line_width(8); cr.stroke()
+    cr.new_path(); cr.arc(-44, 6, 6, 0, 2 * math.pi); cr.set_source_rgba(1, 0.95, 0.7, a); cr.fill(); cr.restore()
+
+def m_shipwreck(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, H - 520); cr.rotate(-0.18)
+    cr.new_path(); cr.move_to(-330, 0); cr.line_to(330, 0); cr.line_to(260, 120); cr.line_to(-280, 120); cr.close_path()
+    cr.set_source_rgba(0.09, 0.16, 0.20, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.6 * a); cr.set_line_width(4); cr.stroke()
+    for (x, h) in ((-30, 300), (-180, 200)):
+        cr.rectangle(x, -h, 16, h); cr.set_source_rgba(0.09, 0.16, 0.20, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.6 * a); cr.stroke()
+    cr.restore()
+
+def m_tentacles(cr, t, k, a=1.0):
+    for i in range(6):
+        bx = 120 + i * 170; ph = t * 0.9 + i
+        cr.new_path(); cr.move_to(bx - 30, H + 20)
+        cr.curve_to(bx - 60 + math.sin(ph) * 80, H - 320, bx + 80 + math.cos(ph) * 90, H - 560, bx + math.sin(ph * 1.3) * 60, H - 700 - (i % 3) * 90)
+        cr.curve_to(bx + 30 + math.sin(ph) * 50, H - 540, bx + 60, H - 300, bx + 40, H + 20); cr.close_path()
+        cr.set_source_rgba(0.30, 0.04, 0.16, 0.9 * a); cr.fill_preserve(); cr.set_source_rgba(*PINK, 0.7 * a); cr.set_line_width(4); cr.stroke()
+
+def m_kraken(cr, t, k, a=1.0):
+    m_shipwreck(cr, t, k, a); m_tentacles(cr, t, k, a)
+
+def star_path(cr, cx, cy, r):
+    cr.new_path()
+    for i in range(10):
+        rr = r if i % 2 == 0 else r * 0.45; ang = -math.pi / 2 + i * math.pi / 5
+        (cr.move_to if i == 0 else cr.line_to)(cx + math.cos(ang) * rr, cy + math.sin(ang) * rr)
+    cr.close_path()
+
+def m_stars(cr, t, k, a=1.0, n=6, lit=None):
+    lit = n if lit is None else lit
+    for i in range(n):
+        cx = W / 2 + (i - (n - 1) / 2) * 150; kk = back((k * 1.4) - i * 0.08)
+        if kk <= 0: continue
+        star_path(cr, cx, 1000, 58 * kk)
+        if i < lit: cr.set_source_rgba(*ORANGE, a); cr.fill_preserve()
+        cr.set_source_rgba(1, 1, 1, 0.9 * a); cr.set_line_width(5); cr.stroke()
+
+def m_car(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2 + math.sin(t * 2) * 10, 1080); cr.scale(1.5, 1.5)
+    cr.new_path(); cr.move_to(-250, 40); cr.line_to(-240, -10); cr.line_to(-120, -30); cr.line_to(-60, -90); cr.line_to(90, -90); cr.line_to(160, -30); cr.line_to(250, -15); cr.line_to(255, 40); cr.close_path()
+    cr.set_source_rgba(*PINK, a); cr.fill_preserve(); cr.set_source_rgba(1, 1, 1, 0.8 * a); cr.set_line_width(4); cr.stroke()
+    cr.new_path(); cr.move_to(-45, -80); cr.line_to(80, -80); cr.line_to(135, -32); cr.line_to(-100, -32); cr.close_path(); cr.set_source_rgba(0.6, 0.95, 1, 0.7 * a); cr.fill()
+    for wx in (-150, 150):
+        cr.new_path(); cr.arc(wx, 40, 46, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+        cr.new_path(); cr.arc(wx, 40, 20, 0, 2 * math.pi); cr.set_source_rgba(0.8, 0.8, 0.85, a); cr.fill()
+    cr.restore()
+    for i in range(5):  # speed lines
+        y = 1000 + i * 30; L = 120 + (i % 2) * 80; x0 = 60 + ((t * 900 + i * 170) % 300)
+        cr.new_path(); cr.move_to(x0, y); cr.line_to(x0 + L, y); cr.set_source_rgba(1, 1, 1, 0.35 * a); cr.set_line_width(6); cr.stroke()
+
+def m_money(cr, t, k, a=1.0):
+    random.seed(3)
+    for i in range(14):
+        x = random.uniform(80, W - 80); y0 = random.uniform(-200, H); sp = random.uniform(80, 160); rot = random.uniform(-1, 1)
+        y = (y0 + t * sp) % (H + 200) - 100
+        cr.save(); cr.translate(x, y); cr.rotate(rot + math.sin(t + i) * 0.3)
+        rrect(cr, -70, -36, 140, 72, 10); cr.set_source_rgba(0.35, 0.75, 0.45, 0.85 * a); cr.fill()
+        text(cr, "$", 0, 18, 50, (0.1, 0.3, 0.15), FONT, stroke=0, alpha=a); cr.restore()
+
+def m_phone(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, 1020); cr.rotate(0.06 * math.sin(t))
+    rrect(cr, -170, -320, 340, 640, 50); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(8); cr.stroke()
+    rrect(cr, -140, -280, 280, 560, 26); cr.set_source_rgba(0.1, 0.18, 0.26, a); cr.fill()
+    for i in range(3):
+        rrect(cr, -110, -230 + i * 130, 220, 90, 20); cr.set_source_rgba(*(PINK if i == 0 else TEAL), 0.6 * a); cr.fill()
+    cr.restore()
+
+def m_trophy(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, 1000); s = 0.9 + 0.1 * back(k * 3); cr.scale(s, s)
+    cr.new_path(); cr.move_to(-150, -260); cr.line_to(150, -260); cr.curve_to(150, -40, 60, 20, 0, 30); cr.curve_to(-60, 20, -150, -40, -150, -260); cr.close_path()
+    cr.set_source_rgba(*ORANGE, a); cr.fill()
+    cr.set_line_width(26); cr.new_path(); cr.arc(-150, -170, 70, math.pi / 2, 3 * math.pi / 2); cr.stroke(); cr.new_path(); cr.arc(150, -170, 70, -math.pi / 2, math.pi / 2); cr.stroke()
+    cr.rectangle(-26, 30, 52, 110); cr.fill(); rrect(cr, -130, 140, 260, 60, 14); cr.fill()
+    cr.restore()
+
+MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "tentacles": m_tentacles, "kraken": m_kraken,
+          "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy}
+
+# ---------------- scene layouts ----------------
+def s_hook(cr, sc, t, k):
+    text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)
+    if sc.get("subtitle"): text(cr, sc["subtitle"], W / 2, 420, 62, WHITE, maxw=W - 120, stroke=12)
+    if sc.get("pill"): pill_text(cr, sc["pill"], W / 2, 600, 54, PINK, k=back((k - 0.25) * 3), rot=-0.05)
+
+def s_pill(cr, sc, t, k):
+    pill_text(cr, sc["pill"], W / 2, sc.get("y", 480), 56, col(sc.get("color"), PINK), k=back(k * 3), rot=-0.04)
+
+def s_bigtext(cr, sc, t, k):
+    kk = back(k * 3)
+    if kk <= 0: return
+    cr.save(); cr.translate(W / 2, 560); cr.scale(kk, kk)
+    text(cr, sc["big"], 0, 0, sc.get("size", 190), col(sc.get("color"), ORANGE), maxw=W - 100, stroke=18)
+    if sc.get("small"): text(cr, sc["small"], 0, 100, 56, WHITE, maxw=W - 120, stroke=10)
+    cr.restore()
+
+def s_counter(cr, sc, t, k):
+    v = sc.get("from", 0) + (sc["to"] - sc.get("from", 0)) * ease(k * 1.25)
+    fmt = sc.get("format", "{:.0f}")
+    text(cr, sc.get("prefix", "") + fmt.format(v) + sc.get("unit", ""), W / 2, 520, 170, TEAL, maxw=W - 100, stroke=16)
+    if sc.get("label"): text(cr, sc["label"], W / 2, 620, 56, WHITE, maxw=W - 120, stroke=10)
+
+def s_reveal(cr, sc, t, k):
+    items = sc["items"]; n = len(items)
+    for i, it in enumerate(items):
+        kk = back((k - i / max(1, n) * 0.85) * 3.5)
+        if kk <= 0: continue
+        y = 420 + i * 150
+        cr.save(); cr.translate(W / 2, y); cr.scale(kk, kk)
+        c = col(it.get("color"), [WHITE, TEAL, ORANGE, PINK][i % 4]) if isinstance(it, dict) else [WHITE, TEAL, ORANGE, PINK][i % 4]
+        s = it["text"] if isinstance(it, dict) else it
+        tw = text(cr, s, 0, 0, sc.get("size", 96), c, maxw=W - 120, stroke=14)
+        if isinstance(it, dict) and it.get("strike") and k > (i + 0.6) / n * 0.85:
+            cr.new_path(); cr.move_to(-tw / 2 - 20, -30); cr.line_to(tw / 2 + 20, -42); cr.set_source_rgb(*PINK); cr.set_line_width(14); cr.stroke()
+        cr.restore()
+
+def s_checklist(cr, sc, t, k):
+    for i, (s, ok) in enumerate(sc["items"]):
+        kk = ease((k - i * 0.12) * 4)
+        if kk <= 0: continue
+        y = 460 + i * 160
+        cr.save(); cr.translate((1 - kk) * -300, 0)
+        rrect(cr, 110, y, 860, 124, 30); cr.set_source_rgba(*PANEL, 0.92 * kk); cr.fill()
+        c = TEAL if ok else PINK
+        cr.new_path(); cr.arc(186, y + 62, 38, 0, 2 * math.pi); cr.set_source_rgba(*c, kk); cr.fill()
+        cr.set_source_rgba(*INK, kk); cr.set_line_width(10); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.new_path()
+        if ok: cr.move_to(168, y + 63); cr.line_to(182, y + 77); cr.line_to(206, y + 47)
+        else: cr.move_to(170, y + 46); cr.line_to(202, y + 78); cr.move_to(202, y + 46); cr.line_to(170, y + 78)
+        cr.stroke()
+        text(cr, s.upper(), 252, y + 80, 48, WHITE, anchor="l", stroke=0, alpha=kk, maxw=680)
+        cr.restore()
+
+def s_map(cr, sc, t, k):
+    a = ease(k * 3)
+    cr.save(); cr.translate(0, (1 - back(k * 2.5)) * 120)
+    rrect(cr, 90, 400, 900, 760, 40); cr.set_source_rgba(*PANEL, 0.92 * a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.8 * a); cr.set_line_width(4); cr.stroke()
+    side = sc.get("land", "east")
+    pts = [(760, 470), (700, 590), (720, 730), (650, 870), (690, 1010), (620, 1120)]
+    if side == "west": pts = [(W - x, y) for x, y in pts]
+    edge = 990 if side == "east" else 90
+    cr.new_path(); cr.move_to(edge, 440)
+    for p in pts: cr.line_to(*p)
+    cr.line_to(edge, 1120); cr.close_path(); cr.set_source_rgba(0.12, 0.35, 0.30, a); cr.fill()
+    lx = 850 if side == "east" else 230
+    if sc.get("region"): text(cr, sc["region"].upper(), lx, 800, 40, (0.8, 1, 0.9), FONT2, stroke=0, alpha=a, maxw=260)
+    if sc.get("place"):
+        cr.save(); cr.translate(540, 830); cr.rotate(-0.5); cr.scale(1, 0.28); cr.new_path(); cr.arc(0, 0, 80, 0, 2 * math.pi); cr.restore()
+        cr.set_source_rgba(0.75, 0.7, 0.5, a); cr.fill()
+        text(cr, sc["place"].upper(), 540, 930, 40, WHITE, stroke=6, alpha=a, maxw=520)
+    mx, my = {"west": (290, 790), "east": (790, 790), "north": (540, 560), "south": (540, 1060), "southeast": (790, 1040),
+              "northeast": (790, 560), "southwest": (290, 1040), "northwest": (290, 560)}.get(sc.get("direction", "west"), (290, 790))
+    p = ease((k - 0.2) * 2)
+    cr.set_dash([18, 14]); cr.set_line_width(6); cr.set_source_rgba(*PINK, a); cr.new_path(); cr.move_to(540, 830); cr.line_to(540 + (mx - 540) * p, 830 + (my - 830) * p); cr.stroke(); cr.set_dash([])
+    if p > 0.95:
+        pr = 26 + 10 * math.sin(t * 6)
+        cr.new_path(); cr.arc(mx, my, pr, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.35); cr.fill()
+        cr.new_path(); cr.arc(mx, my, 16, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 1); cr.fill()
+        text(cr, sc.get("marker", "HERE"), mx, my - 50, 46, PINK, stroke=8)
+    text(cr, "N", 160, 500, 36, TEAL, stroke=0, alpha=a); cr.new_path(); cr.move_to(160, 515); cr.line_to(160, 570); cr.set_source_rgba(*TEAL, a); cr.set_line_width(4); cr.stroke()
+    cr.restore()
+
+def s_cta(cr, sc, t, k):
+    kk = back(k * 3)
+    if kk <= 0: return
+    cr.save(); cr.translate(W / 2, 600); cr.scale(kk, kk)
+    text(cr, sc.get("big", "FOLLOW"), 0, 0, 170, ORANGE, maxw=W - 100, stroke=18)
+    pill_text(cr, sc.get("button", "FOLLOW FOR MORE"), 0, 120, 56, TEAL, INK)
+    cr.restore()
+
+def s_plain(cr, sc, t, k):
+    pass
+
+LAYOUTS = {"hook": s_hook, "pill": s_pill, "bigtext": s_bigtext, "counter": s_counter, "reveal": s_reveal,
+           "checklist": s_checklist, "map": s_map, "cta": s_cta, "plain": s_plain}
+
+# ---------------- captions ----------------
+chunks = []
+for ln in LINES:
+    words = ln["text"].split(); groups, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) == 3 or w.endswith((".", ",", "?", "!")): groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    total = sum(len(" ".join(g)) for g in groups); t0, span = ln["start"], ln["end"] - ln["start"]
+    for g in groups:
+        d = span * len(" ".join(g)) / total; chunks.append((t0, t0 + d, g)); t0 += d
+
+def norm(w):
+    return w.lower().strip(".,!?'\"").replace("'s", "")
+
+def caption(cr, t):
+    for (a, b, g) in chunks:
+        if a <= t < b + 0.05:
+            k = back((t - a) / 0.16); size = 92
+            cr.save(); cr.translate(W / 2, 1460); cr.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k)
+            cr.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); cr.set_font_size(size)
+            parts = [w.upper() for w in g]; widths = [cr.text_extents(p)[4] for p in parts]; sp = 26
+            total = sum(widths) + sp * (len(parts) - 1)
+            if total > W - 120: cr.scale((W - 120) / total, (W - 120) / total)
+            x = -total / 2
+            for w, p, wd in zip(g, parts, widths):
+                text(cr, p, x, 0, size, ORANGE if norm(w) in HL or any(ch.isdigit() for ch in w) else WHITE, anchor="l", stroke=16); x += wd + sp
+            cr.restore(); return
+
+# ---------------- watermark ----------------
+def watermark(cr):
+    cr.save(); cr.translate(44, 64); s = 0.13; cr.push_group()
+    cr.save(); cr.scale(s, s)
+    cr.new_path(); cr.move_to(400, 150); cr.curve_to(515, 150, 600, 235, 600, 345); cr.curve_to(600, 470, 470, 560, 400, 650)
+    cr.curve_to(330, 560, 200, 470, 200, 345); cr.curve_to(200, 235, 285, 150, 400, 150); cr.close_path()
+    cr.set_source_rgb(0.06, 0.16, 0.23); cr.fill_preserve(); cr.set_source_rgb(*TEAL); cr.set_line_width(40); cr.stroke()
+    cr.new_path(); cr.arc(400, 650, 26, 0, 2 * math.pi); cr.set_source_rgb(*PINK); cr.fill()
+    text(cr, "MD", 400, 400, 170, WHITE, FONT, stroke=0)
+    cr.restore()
+    text(cr, "MD's GtaVI", 90, 58, 40, WHITE, FONT, anchor="l", stroke=6)
+    cr.pop_group_to_source(); cr.paint_with_alpha(0.82); cr.restore()
+
+def vignette(cr):
+    g = cairo.RadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.75)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, 0.55); cr.set_source(g); cr.paint()
+
+def frame(cr, t):
+    i = len(LINES) - 1
+    for j, ln in enumerate(LINES):
+        if t < ln["end"] + 0.28: i = j; break
+    ln, sc = LINES[i], SCENES[i]
+    k = (t - ln["start"]) / max(0.01, ln["end"] - ln["start"])
+    dark = 0.0
+    for j, s2 in enumerate(SCENES[: i + 1]):
+        if s2.get("dark"): dark = ease((t - LINES[j]["start"] + 0.3) / 1.2)
+    THEMES.get(sc.get("theme", THEME), bg_ocean)(cr, t, dark)
+    for m in ([sc["motif"]] if isinstance(sc.get("motif"), str) else sc.get("motif", [])):
+        fade = ease((t - ln["start"] + 0.4) / 0.8) if sc.get("motif_fade", True) else 1.0
+        MOTIFS[m](cr, t, k, a=sc.get("motif_alpha", 0.9) * fade)
+    vignette(cr)
+    LAYOUTS[sc.get("type", "plain")](cr, sc, t, k)
+    watermark(cr)
+    caption(cr, t)
+
+surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); cr = cairo.Context(surf); cr.set_antialias(cairo.ANTIALIAS_GOOD)
+if STILLS:
+    for tt in STILLS:
+        cr.save(); frame(cr, tt); cr.restore(); surf.write_to_png(f"{OUT}_{tt:05.1f}.png")
+    sys.exit()
+n = int(DUR * FPS)
+ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
+for f in range(n):
+    cr.save(); frame(cr, f / FPS); cr.restore(); surf.flush(); ff.stdin.write(bytes(surf.get_data()))
+ff.stdin.close(); ff.wait()
+print("rendered", n, "frames")

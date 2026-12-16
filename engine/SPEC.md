@@ -1,0 +1,34 @@
+# Short spec format
+
+One JSON file per Short (`specs/<date>-<slug>.json`). Each scene = one narration line (spoken in order).
+
+```json
+{
+  "slug": "2026-12-18-kraken",
+  "theme": "ocean",                 // ocean | city | sunset  (scene can override with "theme")
+  "voice": "am_michael",            // kokoro voice (am_michael, am_adam, af_heart ...)
+  "highlight": ["kraken", "gloriana"],  // caption words painted orange (numbers are automatic)
+  "scenes": [
+    {"text": "Narration line.", "type": "hook", "title": "GTA 6", "subtitle": "THE KRAKEN", "pill": "NOT ON THE MAP", "motif": "kraken"}
+  ]
+}
+```
+
+Scene `type` (layout in the upper half; captions always sit low):
+- `hook`: title (teal), subtitle, optional pill
+- `pill`: one pill (`pill`, `color`: pink|teal|orange)
+- `bigtext`: `big`, optional `small`, `color`, `size`
+- `counter`: number animates `from` -> `to`, `unit`, `prefix`, `format`, `label`
+- `reveal`: `items` stacked one by one; item = "text" or {"text","color","strike":true}
+- `checklist`: `items` = [["text", true|false], ...] (max 5)
+- `map`: abstract map card (never the real game map): `region`, `place`, `direction` (west, east, north, south, southeast...), `marker`, `land` (east|west)
+- `cta`: `big` (e.g. "PART 2"), `button`
+- `plain`: motif + captions only
+
+Optional per scene: `motif` (string or list) from skeleton, diver, shipwreck, tentacles, kraken, stars, car, money, phone, trophy;
+`motif_alpha`; `dark: true` (darkens the background from this scene on); `theme`.
+
+Rules: all art is original vector drawing. Never Rockstar footage, screenshots, logos, Lucia/Jason likeness or the GTA VI logo style.
+Aim for 35-55 s of narration (about 90-130 words). Watermark "MD's GtaVI" is burned in automatically (top-left).
+
+To add a motif or layout, write a function in `render.py` and register it in `MOTIFS` / `LAYOUTS`.
