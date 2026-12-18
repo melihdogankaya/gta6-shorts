@@ -1,0 +1,134 @@
+{
+  "slug": "2026-12-18-karkinos",
+  "theme": "ocean",
+  "voice": "am_michael",
+  "highlight": [
+    "crab",
+    "karkinos",
+    "rafters",
+    "leviathan",
+    "kraken",
+    "gullet",
+    "marsh",
+    "pelican",
+    "valley",
+    "cleaves",
+    "wetman",
+    "bay",
+    "key",
+    "lento",
+    "pristine",
+    "breaker",
+    "antennas"
+  ],
+  "scenes": [
+    {
+      "text": "GTA 6 hides a giant crab that drops on you from the rafters.",
+      "type": "hook",
+      "title": "GTA 6",
+      "subtitle": "PART 3: THE GIANT CRAB",
+      "motif": "crab",
+      "motif_alpha": 0.95
+    },
+    {
+      "text": "After the Leviathan and the Kraken, meet monster number three: Karkinos.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "LEVIATHAN",
+          "color": "white"
+        },
+        {
+          "text": "KRAKEN",
+          "color": "teal"
+        },
+        {
+          "text": "KARKINOS",
+          "color": "orange"
+        }
+      ],
+      "motif": "tentacles",
+      "motif_alpha": 0.4
+    },
+    {
+      "text": "Take a boat into the Gullet Marsh swamp near Pelican Valley.",
+      "type": "map",
+      "region": "Leonida",
+      "place": "Pelican Valley",
+      "direction": "southwest",
+      "marker": "STATION",
+      "land": "east"
+    },
+    {
+      "text": "Find the research station with tall antennas and flip the breaker out back.",
+      "type": "pill",
+      "pill": "POWER ON",
+      "color": "teal",
+      "y": 380,
+      "motif": "station",
+      "theme": "sunset"
+    },
+    {
+      "text": "In the bedroom, a password is scratched near the bed: CLEAVES.",
+      "type": "plain",
+      "motif": "terminal",
+      "dark": true
+    },
+    {
+      "text": "Type it into the computer, and Karkinos drops from the rafters and pins you down.",
+      "type": "pill",
+      "pill": "AMBUSH!",
+      "color": "pink",
+      "y": 420,
+      "motif": "crab_drop"
+    },
+    {
+      "text": "Push it off and it flees, but you still loot cash and a Crabshack SMG.",
+      "type": "checklist",
+      "items": [
+        [
+          "Cash in the safe",
+          true
+        ],
+        [
+          "Crabshack VF5 SMG",
+          true
+        ],
+        [
+          "Crab defeated",
+          false
+        ]
+      ],
+      "motif": "crab",
+      "motif_alpha": 0.3
+    },
+    {
+      "text": "Now hunt it on a small island in Wetman Bay, north of Key Lento.",
+      "type": "map",
+      "region": "Leonida",
+      "place": "Key Lento",
+      "direction": "north",
+      "marker": "KARKINOS",
+      "land": "east"
+    },
+    {
+      "text": "A clean, pristine kill pays up to twenty thousand, two hundred fifty dollars.",
+      "type": "counter",
+      "from": 0,
+      "to": 20250,
+      "prefix": "$",
+      "format": "{:,.0f}",
+      "label": "PRISTINE KARKINOS",
+      "motif": "money",
+      "motif_alpha": 0.35
+    },
+    {
+      "text": "Three monsters down. Which one should we hunt next? Follow for more.",
+      "type": "cta",
+      "big": "MONSTER #4?",
+      "button": "FOLLOW",
+      "motif": "crab",
+      "motif_alpha": 0.25
+    }
+  ]
+}

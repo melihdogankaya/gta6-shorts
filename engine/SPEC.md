@@ -25,7 +25,7 @@ Scene `type` (layout in the upper half; captions always sit low):
 - `cta`: `big` (e.g. "PART 2"), `button`
 - `plain`: motif + captions only
 
-Optional per scene: `motif` (string or list) from skeleton, diver, shipwreck, tentacles, kraken, stars, car, money, phone, trophy;
+Optional per scene: `motif` (string or list) from skeleton, diver, shipwreck, tentacles, kraken, stars, car, money, phone, trophy, crab, crab_drop (crab falls from rafters), station (swamp research station with antennas), terminal (computer typing a password);
 `motif_alpha`; `dark: true` (darkens the background from this scene on); `theme`.
 
 Rules: all art is original vector drawing. Never Rockstar footage, screenshots, logos, Lucia/Jason likeness or the GTA VI logo style.

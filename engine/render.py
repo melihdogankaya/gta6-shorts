@@ -247,8 +247,100 @@ def m_trophy(cr, t, k, a=1.0):
     cr.rectangle(-26, 30, 52, 110); cr.fill(); rrect(cr, -130, 140, 260, 60, 14); cr.fill()
     cr.restore()
 
+SHELL = (0.55, 0.10, 0.16); SHELL_HI = (0.85, 0.25, 0.28)
+
+def crab(cr, t, a, cx, cy, s, snap=0.0):
+    """Original giant-crab drawing (generic animal, not game art)."""
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    for sg in (-1, 1):  # 4 legs per side
+        for i in range(4):
+            wob = math.sin(t * 3 + i * 1.1 + sg) * 0.08
+            bx, by = sg * (120 + i * 22), 30 + i * 18
+            kx, ky = sg * (230 + i * 30), -30 + i * 40 + wob * 100
+            ex, ey = sg * (300 + i * 26), 120 + i * 34
+            cr.new_path(); cr.move_to(bx, by); cr.line_to(kx, ky); cr.line_to(ex, ey)
+            cr.set_source_rgba(*INK, 0.7 * a); cr.set_line_width(30); cr.stroke_preserve()
+            cr.set_source_rgba(*SHELL, a); cr.set_line_width(20); cr.stroke()
+    for sg in (-1, 1):  # claws
+        op = 0.25 + 0.2 * math.sin(t * 5 + sg) + snap
+        cr.new_path(); cr.move_to(sg * 110, -20); cr.curve_to(sg * 200, -90, sg * 230, -170, sg * 250, -230)
+        cr.set_source_rgba(*INK, 0.7 * a); cr.set_line_width(46); cr.stroke_preserve(); cr.set_source_rgba(*SHELL, a); cr.set_line_width(34); cr.stroke()
+        cr.save(); cr.translate(sg * 255, -250); cr.rotate(sg * -0.35)
+        cr.new_path(); cr.move_to(0, 40); cr.curve_to(sg * -90, 10, sg * -80, -120, sg * -10, -170); cr.curve_to(sg * 30, -110, sg * 40, -40, 0, 40); cr.close_path()
+        cr.set_source_rgba(*SHELL_HI, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, a); cr.set_line_width(5); cr.stroke()
+        cr.rotate(sg * op)
+        cr.new_path(); cr.move_to(0, 30); cr.curve_to(sg * 60, 0, sg * 70, -90, sg * 30, -140); cr.curve_to(sg * 20, -80, sg * 10, -30, 0, 30); cr.close_path()
+        cr.set_source_rgba(*SHELL, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, a); cr.stroke()
+        cr.restore()
+    cr.save(); cr.scale(1, 0.62)  # carapace
+    g = cairo.RadialGradient(-40, -90, 20, 0, 0, 230); g.add_color_stop_rgba(0, *ORANGE, a); g.add_color_stop_rgba(0.45, *SHELL_HI, a); g.add_color_stop_rgba(1, *SHELL, a)
+    cr.new_path(); cr.arc(0, 0, 210, 0, 2 * math.pi); cr.set_source(g); cr.fill_preserve()
+    cr.set_source_rgba(*PINK, a); cr.set_line_width(7); cr.stroke(); cr.restore()
+    for i in range(-3, 4):  # rim spikes
+        x = i * 52; cr.new_path(); cr.move_to(x - 14, -118 + abs(i) * 6); cr.line_to(x, -150 + abs(i) * 8); cr.line_to(x + 14, -118 + abs(i) * 6); cr.close_path()
+        cr.set_source_rgba(*SHELL_HI, a); cr.fill()
+    for sg in (-1, 1):  # eye stalks
+        cr.new_path(); cr.move_to(sg * 34, -110); cr.line_to(sg * 48, -175); cr.set_source_rgba(*SHELL, a); cr.set_line_width(12); cr.stroke()
+        cr.new_path(); cr.arc(sg * 48, -182, 17, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+        cr.new_path(); cr.arc(sg * 53, -187, 6, 0, 2 * math.pi); cr.set_source_rgba(1, 0.95, 0.7, a); cr.fill()
+    cr.restore()
+
+def m_crab(cr, t, k, a=1.0):
+    crab(cr, t, a, W / 2, 1050 + math.sin(t * 1.4) * 10, 1.05)
+
+def m_crab_drop(cr, t, k, a=1.0):
+    cr.set_line_width(22); cr.set_source_rgba(0.16, 0.10, 0.07, a)  # rafters
+    for y in (130, 250):
+        cr.new_path(); cr.move_to(-20, y); cr.line_to(W + 20, y - 30); cr.stroke()
+    for x in (180, 540, 900):
+        cr.new_path(); cr.move_to(x, 0); cr.line_to(x + 40, 300); cr.stroke()
+    p = back((k - 0.18) * 3)
+    y = -320 + (1060 + 320) * p
+    shake = math.sin(t * 40) * 12 * max(0.0, 1 - abs(p - 1) * 8) if p > 0.9 else 0
+    crab(cr, t, a, W / 2 + shake, y, 1.2, snap=0.4 * (p > 0.95))
+
+def m_station(cr, t, k, a=1.0):
+    base = 1250
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.03, 0.10, 0.10, 0.9 * a); cr.fill()  # water
+    for i in range(7):
+        y = base + 30 + i * 50; cr.new_path(); cr.move_to(60 + (t * 30 + i * 90) % 200, y); cr.line_to(260 + (t * 30 + i * 90) % 200, y)
+        cr.set_source_rgba(*TEAL, 0.18 * a); cr.set_line_width(3); cr.stroke()
+    cr.set_source_rgba(0.05, 0.12, 0.14, a)
+    for x in (300, 420, 640, 760):  # stilts
+        cr.rectangle(x, base - 110, 16, 140); cr.fill()
+    cr.rectangle(260, base - 360, 540, 260); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.7 * a); cr.set_line_width(5); cr.stroke()
+    cr.new_path(); cr.move_to(240, base - 360); cr.line_to(530, base - 470); cr.line_to(820, base - 360); cr.close_path()
+    cr.set_source_rgba(0.05, 0.12, 0.14, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.7 * a); cr.stroke()
+    for wx in (330, 600):
+        cr.rectangle(wx, base - 300, 120, 90); cr.set_source_rgba(1, 0.8, 0.45, (0.5 + 0.3 * math.sin(t * 3 + wx)) * a); cr.fill()
+    for (x, h) in ((880, 700), (990, 560)):  # tall antennas beside the house
+        cr.new_path(); cr.move_to(x - 40, base - 100); cr.line_to(x, base - 100 - h); cr.line_to(x + 40, base - 100); cr.set_source_rgba(*TEAL, 0.8 * a); cr.set_line_width(5); cr.stroke()
+        for j in range(1, 6):
+            yy = base - 100 - h * j / 6; dx = 40 * (1 - j / 6); cr.new_path(); cr.move_to(x - dx, yy); cr.line_to(x + dx, yy); cr.stroke()
+        on = 0.5 + 0.5 * math.sin(t * 4 + x)
+        cr.new_path(); cr.arc(x, base - 110 - h, 12, 0, 2 * math.pi); cr.set_source_rgba(*PINK, (0.3 + 0.7 * on) * a); cr.fill()
+    for i in range(16):  # reeds
+        x = 20 + i * 70 + (i % 3) * 12; hh = 120 + (i * 37) % 90; sw = math.sin(t * 1.5 + i) * 10
+        if 240 < x < 1040: continue
+        cr.new_path(); cr.move_to(x, base + 10); cr.curve_to(x, base - hh / 2, x + sw, base - hh, x + sw * 1.5, base - hh)
+        cr.set_source_rgba(0.08, 0.30, 0.22, a); cr.set_line_width(8); cr.stroke()
+
+def m_terminal(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, 1060)
+    rrect(cr, -330, -230, 660, 420, 30); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(8); cr.stroke()
+    rrect(cr, -295, -195, 590, 350, 16); cr.set_source_rgba(0.03, 0.14, 0.12, a); cr.fill()
+    text(cr, "PASSWORD:", -260, -110, 44, TEAL, FONT2, anchor="l", stroke=0, alpha=a)
+    word = "CLEAVES"; n = min(len(word), int(max(0.0, k - 0.15) * 14))
+    tw = text(cr, word[:n] if n else " ", -260, 10, 96, ORANGE, anchor="l", stroke=0, alpha=a) if n else 0
+    if int(t * 2.5) % 2 == 0:
+        cr.rectangle(-250 + tw, -60, 40, 80); cr.set_source_rgba(*TEAL, a); cr.fill()
+    cr.rectangle(-60, 190, 120, 70); cr.set_source_rgba(*INK, a); cr.fill(); rrect(cr, -180, 255, 360, 30, 10); cr.fill()
+    cr.restore()
+
 MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "tentacles": m_tentacles, "kraken": m_kraken,
-          "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy}
+          "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy,
+          "crab": m_crab, "crab_drop": m_crab_drop, "station": m_station, "terminal": m_terminal}
 
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
