@@ -1,0 +1,119 @@
+{
+  "slug": "2026-12-21-pet-cemetery",
+  "theme": "night",
+  "voice": "am_michael",
+  "highlight": [
+    "cat",
+    "ghost",
+    "cemetery",
+    "grayson",
+    "lummox",
+    "county",
+    "benson",
+    "zombie",
+    "deer",
+    "tattoo",
+    "graves",
+    "candle",
+    "gomez",
+    "stephen",
+    "king",
+    "sematary",
+    "pet",
+    "night",
+    "smoke",
+    "twice"
+  ],
+  "scenes": [
+    {
+      "text": "GTA 6 hides a ghost cat that leads you to a secret pet cemetery.",
+      "type": "hook",
+      "title": "GTA 6",
+      "subtitle": "THE GHOST CAT",
+      "pill": "SECRET PET CEMETERY",
+      "motif": "cat"
+    },
+    {
+      "text": "Go to Grayson, Lummox County, and find the black cat near the Pay 'n' Spray.",
+      "type": "map",
+      "region": "Lummox",
+      "place": "Grayson",
+      "direction": "southwest",
+      "marker": "BLACK CAT",
+      "land": "west"
+    },
+    {
+      "text": "Chase it, and it vanishes in a puff of smoke. You have to see it twice.",
+      "type": "pill",
+      "pill": "SEE IT TWICE",
+      "color": "teal",
+      "y": 440,
+      "motif": "cat_vanish"
+    },
+    {
+      "text": "Then the Benson real estate office opens. Scan the magazine inside for a Zombie Deer tattoo.",
+      "type": "pill",
+      "pill": "ZOMBIE DEER TATTOO",
+      "color": "pink",
+      "y": 440,
+      "motif": "magazine",
+      "theme": "city"
+    },
+    {
+      "text": "Follow the cat into the woods off State Road 73, to a clearing full of tiny graves.",
+      "type": "pill",
+      "pill": "PET CEMETERY",
+      "color": "orange",
+      "y": 460,
+      "motif": [
+        "graves",
+        "cat_small"
+      ]
+    },
+    {
+      "text": "Come back at night and light the one candle that's still dark.",
+      "type": "pill",
+      "pill": "LIGHT THE LAST ONE",
+      "color": "pink",
+      "y": 460,
+      "motif": "candles",
+      "dark": true
+    },
+    {
+      "text": "A dead cat comes back to life. His name is Gomez, and you can pet him.",
+      "type": "pill",
+      "pill": "GOMEZ IS BACK",
+      "color": "teal",
+      "y": 440,
+      "motif": "cat"
+    },
+    {
+      "text": "It's a nod to Stephen King's Pet Sematary, but guides disagree: was the cat you chased Gomez all along?",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "PET SEMATARY",
+          "color": "white"
+        },
+        {
+          "text": "STEPHEN KING, 1983",
+          "color": "teal"
+        },
+        {
+          "text": "SAME CAT?",
+          "color": "pink"
+        }
+      ],
+      "size": 84,
+      "motif": "graves",
+      "motif_alpha": 0.45
+    },
+    {
+      "text": "Follow for more GTA 6 secrets.",
+      "type": "cta",
+      "big": "MORE SECRETS",
+      "button": "FOLLOW",
+      "motif": "cat_small"
+    }
+  ]
+}

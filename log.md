@@ -7,4 +7,4 @@
 | 2026-12-18 | Karkinos giant crab: CLEAVES password ambush at the Pelican Valley swamp station, hunt in Wetman Bay (Part 3) | specs/2026-12-18-karkinos.json | https://www.youtube.com/watch?v=H-9sjoC-P1Y |
 
 ## Ready, waiting for approval
-(none)
+- 2026-12-21: Pet Cemetery ghost cat (Grayson, Lummox County): specs/2026-12-21-pet-cemetery.json (rendered, sent to owner for approval)

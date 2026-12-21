@@ -131,7 +131,39 @@ def bg_sunset(cr, t, dark):
     for (x, s) in PALMS: palm(cr, x, s, t)
     cr.set_source_rgba(0, 0, 0, 0.28 + 0.5 * dark); cr.paint()
 
-THEMES = {"ocean": bg_ocean, "city": bg_city, "sunset": bg_sunset}
+TREES = [(random.uniform(-40, W + 40), random.uniform(0.6, 1.25)) for _ in range(14)]
+FLIES = [(random.uniform(0, W), random.uniform(900, H - 200), random.uniform(0, 6.28)) for _ in range(26)]
+
+def pine(cr, x, base, s, c):
+    cr.save(); cr.translate(x, base); cr.scale(s, s); cr.new_path(); cr.move_to(-12, 0); cr.line_to(-12, -60); cr.line_to(12, -60); cr.line_to(12, 0); cr.close_path(); cr.set_source_rgb(*c); cr.fill()
+    for i in range(4):
+        w = 150 - i * 30; y = -60 - i * 110
+        cr.new_path(); cr.move_to(-w, y); cr.line_to(0, y - 190); cr.line_to(w, y); cr.close_path(); cr.fill()
+    cr.restore()
+
+def bg_night(cr, t, dark):
+    """Moonlit woods (original drawing)."""
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, 0.04, 0.03, 0.12); g.add_color_stop_rgb(0.55, 0.07, 0.08, 0.20); g.add_color_stop_rgb(1, 0.01, 0.02, 0.04)
+    cr.set_source(g); cr.paint()
+    for (x, y, r) in DUST[:60]:
+        cr.new_path(); cr.arc(x, y * 0.5, r * 0.9, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.25 + 0.25 * math.sin(t * 2 + x)); cr.fill()
+    mg = cairo.RadialGradient(910, 230, 50, 910, 230, 260); mg.add_color_stop_rgba(0, 0.85, 1, 0.95, 0.35); mg.add_color_stop_rgba(1, 0.85, 1, 0.95, 0)
+    cr.set_source(mg); cr.paint()
+    cr.new_path(); cr.arc(910, 230, 70, 0, 2 * math.pi); cr.set_source_rgb(0.92, 0.96, 0.88); cr.fill()
+    cr.new_path(); cr.arc(888, 215, 13, 0, 2 * math.pi); cr.new_sub_path(); cr.arc(932, 252, 9, 0, 2 * math.pi); cr.set_source_rgba(0.75, 0.82, 0.75, 0.6); cr.fill()
+    for i in range(3):  # drifting fog
+        y = 1150 + i * 140; x = (t * (20 + i * 8) + i * 300) % (W + 600) - 300
+        cr.save(); cr.translate(x, y); cr.scale(3.2, 0.5); cr.new_path(); cr.arc(0, 0, 160, 0, 2 * math.pi); cr.restore()
+        cr.set_source_rgba(0.6, 0.8, 0.85, 0.06); cr.fill()
+    for (x, s) in TREES: pine(cr, x, H - 260 + s * 40, s, (0.02, 0.05, 0.07))
+    cr.rectangle(0, H - 260, W, 260); cr.set_source_rgb(0.02, 0.04, 0.05); cr.fill()
+    for (x, y, ph) in FLIES:
+        on = max(0.0, math.sin(t * 2.2 + ph)); cr.new_path(); cr.arc(x + math.sin(t + ph) * 20, y + math.cos(t * 0.7 + ph) * 15, 4, 0, 2 * math.pi)
+        cr.set_source_rgba(0.85, 1, 0.5, 0.7 * on); cr.fill()
+    if dark: cr.set_source_rgba(0, 0, 0, 0.45 * dark); cr.paint()
+
+THEMES = {"ocean": bg_ocean, "city": bg_city, "sunset": bg_sunset, "night": bg_night}
 
 # ---------------- motifs (original drawings) ----------------
 def bone_stroke(cr, w, a, hl=0.0):
@@ -338,9 +370,136 @@ def m_terminal(cr, t, k, a=1.0):
     cr.rectangle(-60, 190, 120, 70); cr.set_source_rgba(*INK, a); cr.fill(); rrect(cr, -180, 255, 360, 30, 10); cr.fill()
     cr.restore()
 
+def cat(cr, t, a, cx, cy, s, look=0.0):
+    """Original black-cat silhouette with glowing eyes."""
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    body = (0.02, 0.02, 0.04)
+    cr.new_path(); cr.move_to(70, 150)  # tail
+    sw = math.sin(t * 2.0) * 40
+    cr.curve_to(220, 150, 230 + sw, 20, 160 + sw, -40)
+    cr.set_source_rgba(*TEAL, 0.9 * a); cr.set_line_width(46); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke_preserve()
+    cr.set_source_rgba(*body, a); cr.set_line_width(34); cr.stroke()
+    cr.new_path(); cr.move_to(-110, 160); cr.curve_to(-140, 40, -90, -70, -40, -110); cr.line_to(50, -110); cr.curve_to(100, -60, 140, 50, 110, 160); cr.close_path()
+    cr.new_sub_path(); cr.arc(0, -170, 92, 0, 2 * math.pi)  # head
+    cr.move_to(-80, -215); cr.line_to(-70, -320); cr.line_to(-10, -250); cr.close_path()  # ears
+    cr.move_to(80, -215); cr.line_to(70, -320); cr.line_to(10, -250); cr.close_path()
+    cr.set_source_rgba(*TEAL, 0.9 * a); cr.set_line_width(10); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve()
+    cr.set_source_rgba(*body, a); cr.fill()
+    blink = 0.12 if (t % 3.2) < 0.12 else 1.0
+    for sg in (-1, 1):
+        ex = sg * 38 + look * 8
+        cr.save(); cr.translate(ex, -178); cr.scale(1, blink)
+        g = cairo.RadialGradient(0, 0, 4, 0, 0, 60); g.add_color_stop_rgba(0, 0.75, 1, 0.4, 0.55 * a); g.add_color_stop_rgba(1, 0.75, 1, 0.4, 0)
+        cr.set_source(g); cr.new_path(); cr.arc(0, 0, 60, 0, 2 * math.pi); cr.fill()
+        cr.new_path(); cr.move_to(-26, 0); cr.curve_to(-10, -22, 10, -22, 26, 0); cr.curve_to(10, 22, -10, 22, -26, 0); cr.close_path()
+        cr.set_source_rgba(0.75, 1, 0.35, a); cr.fill()
+        cr.new_path(); cr.move_to(0, -16); cr.curve_to(6, -6, 6, 6, 0, 16); cr.curve_to(-6, 6, -6, -6, 0, -16); cr.close_path(); cr.set_source_rgba(*INK, a); cr.fill()
+        cr.restore()
+    cr.new_path(); cr.move_to(-10, -140); cr.line_to(10, -140); cr.line_to(0, -128); cr.close_path(); cr.set_source_rgba(*PINK, a); cr.fill()
+    cr.set_line_width(3); cr.set_source_rgba(1, 1, 1, 0.5 * a)
+    for sg in (-1, 1):
+        for j in (-1, 0, 1):
+            cr.new_path(); cr.move_to(sg * 30, -132 + j * 8); cr.line_to(sg * 110, -140 + j * 18); cr.stroke()
+    cr.restore()
+
+def smoke(cr, t, a, cx, cy, p):
+    random.seed(11)
+    for i in range(22):
+        ang = random.uniform(0, 2 * math.pi); d = (60 + random.uniform(0, 260)) * p; r = (40 + random.uniform(0, 60)) * (0.5 + p)
+        cr.new_path(); cr.arc(cx + math.cos(ang) * d, cy + math.sin(ang) * d * 0.8 - 120 * p, r, 0, 2 * math.pi)
+        cr.set_source_rgba(0.55, 0.85, 0.95, 0.35 * a * (1 - p)); cr.fill()
+
+def m_cat(cr, t, k, a=1.0):
+    cat(cr, t, a, W / 2, 1060 + math.sin(t * 1.3) * 6, 1.25)
+
+def m_cat_vanish(cr, t, k, a=1.0):
+    p = ease((k - 0.45) * 2.5)
+    if p < 1: cat(cr, t, a * (1 - p), W / 2, 1060, 1.25 * (1 - 0.3 * p))
+    if p > 0: smoke(cr, t, a, W / 2, 1000, p)
+
+def m_cat_small(cr, t, k, a=1.0):
+    cat(cr, t, a, 540, 1190, 0.55, look=-1)
+
+def grave(cr, x, y, s, a, kind=0):
+    cr.save(); cr.translate(x, y); cr.scale(s, s); cr.rotate((kind % 3 - 1) * 0.06)
+    if kind % 2 == 0:
+        cr.new_path(); cr.move_to(-60, 0); cr.line_to(-60, -110); cr.arc(0, -110, 60, math.pi, 2 * math.pi); cr.line_to(60, 0); cr.close_path()
+    else:
+        cr.new_path(); cr.rectangle(-14, -190, 28, 190); cr.rectangle(-60, -150, 120, 26)
+    cr.set_source_rgba(0.42, 0.46, 0.52, a); cr.fill_preserve(); cr.set_source_rgba(0.15, 0.18, 0.22, a); cr.set_line_width(5); cr.stroke()
+    if kind % 2 == 0:  # tiny paw print
+        cr.set_source_rgba(0.2, 0.24, 0.28, a)
+        cr.new_path(); cr.arc(0, -70, 16, 0, 2 * math.pi); cr.fill()
+        for dx, dy in ((-20, -98), (-7, -108), (7, -108), (20, -98)):
+            cr.new_path(); cr.arc(dx, dy, 7, 0, 2 * math.pi); cr.fill()
+    cr.restore()
+
+def m_graves(cr, t, k, a=1.0):
+    cr.new_path(); cr.move_to(0, 1330); cr.curve_to(300, 1180, 780, 1180, W, 1300); cr.line_to(W, H); cr.line_to(0, H); cr.close_path()
+    cr.set_source_rgba(0.03, 0.07, 0.07, a); cr.fill()
+    for i, (x, y, s) in enumerate(((180, 1300, 0.9), (360, 1250, 1.0), (720, 1250, 1.0), (900, 1290, 0.9), (270, 1400, 1.2), (820, 1400, 1.2))):
+        kk = back((k - i * 0.06) * 4)
+        if kk > 0: grave(cr, x, y, s * kk, a, i)
+
+def candle(cr, x, y, a, lit, t, h=120):
+    rrect(cr, x - 22, y - h, 44, h, 8); cr.set_source_rgba(0.95, 0.92, 0.85, a); cr.fill()
+    cr.new_path(); cr.move_to(x, y - h); cr.line_to(x, y - h - 16); cr.set_source_rgba(*INK, a); cr.set_line_width(4); cr.stroke()
+    if lit > 0:
+        f = 1 + 0.08 * math.sin(t * 17 + x)
+        g = cairo.RadialGradient(x, y - h - 40, 5, x, y - h - 40, 160 * lit); g.add_color_stop_rgba(0, *ORANGE, 0.5 * a * lit); g.add_color_stop_rgba(1, *ORANGE, 0)
+        cr.set_source(g); cr.new_path(); cr.arc(x, y - h - 40, 160 * lit, 0, 2 * math.pi); cr.fill()
+        cr.save(); cr.translate(x, y - h - 18); cr.scale(lit, lit * f)
+        cr.new_path(); cr.move_to(0, 0); cr.curve_to(-22, -20, -8, -50, 0, -70); cr.curve_to(8, -50, 22, -20, 0, 0); cr.close_path()
+        cr.set_source_rgba(1, 0.85, 0.4, a); cr.fill(); cr.restore()
+
+def m_candles(cr, t, k, a=1.0):
+    rrect(cr, 150, 1180, 780, 60, 12); cr.set_source_rgba(0.30, 0.32, 0.36, a); cr.fill()  # stone altar
+    rrect(cr, 210, 1240, 660, 160, 10); cr.set_source_rgba(0.22, 0.24, 0.28, a); cr.fill()
+    xs = (250, 380, 510, 640, 830)
+    for i, x in enumerate(xs):
+        lit = 1.0 if i < 4 else ease((k - 0.55) * 4)
+        candle(cr, x, 1180, a, lit, t, h=110 + (i % 2) * 30)
+    if k < 0.55:
+        pr = 0.5 + 0.5 * math.sin(t * 6)
+        cr.new_path(); cr.arc(830, 1010, 70 + 10 * pr, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.7 * a); cr.set_line_width(6); cr.stroke()
+
+def m_magazine(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, 1060); cr.rotate(-0.06)
+    rrect(cr, -260, -320, 520, 640, 14); cr.set_source_rgba(0.92, 0.90, 0.84, a); cr.fill()
+    rrect(cr, -260, -320, 520, 110, 14); cr.set_source_rgba(*PINK, a); cr.fill()
+    text(cr, "INK", 0, -240, 70, WHITE, stroke=0, alpha=a)
+    cr.save(); cr.translate(0, 20)  # stylised deer skull with antlers
+    cr.new_path(); cr.move_to(-70, -60); cr.curve_to(-80, 40, -30, 120, 0, 160); cr.curve_to(30, 120, 80, 40, 70, -60); cr.curve_to(40, -100, -40, -100, -70, -60); cr.close_path()
+    cr.set_source_rgba(*INK, a); cr.fill()
+    for sg in (-1, 1):
+        cr.new_path(); cr.move_to(sg * 40, -80); cr.curve_to(sg * 80, -150, sg * 150, -170, sg * 200, -230)
+        cr.move_to(sg * 95, -140); cr.line_to(sg * 110, -220); cr.move_to(sg * 150, -175); cr.line_to(sg * 200, -170)
+        cr.set_source_rgba(*INK, a); cr.set_line_width(16); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        cr.set_line_width(9); cr.set_source_rgba(0.75, 1, 0.35, a)
+        cr.new_path(); cr.move_to(sg * 30 - 14, -20); cr.line_to(sg * 30 + 14, 4); cr.move_to(sg * 30 + 14, -20); cr.line_to(sg * 30 - 14, 4); cr.stroke()
+    cr.restore()
+    y = -300 + 600 * ((t * 0.6) % 1)  # scan line
+    g = cairo.LinearGradient(0, y - 60, 0, y); g.add_color_stop_rgba(0, *TEAL, 0); g.add_color_stop_rgba(1, *TEAL, 0.35 * a)
+    cr.rectangle(-280, y - 60, 560, 60); cr.set_source(g); cr.fill()
+    cr.new_path(); cr.move_to(-290, y); cr.line_to(290, y); cr.set_source_rgba(*TEAL, a); cr.set_line_width(6); cr.stroke()
+    cr.set_line_width(10)
+    for (cx, cy, dx, dy) in ((-300, -340, 1, 1), (300, -340, -1, 1), (-300, 340, 1, -1), (300, 340, -1, -1)):
+        cr.new_path(); cr.move_to(cx, cy + dy * 70); cr.line_to(cx, cy); cr.line_to(cx + dx * 70, cy); cr.stroke()
+    cr.restore()
+
+def m_book(cr, t, k, a=1.0):
+    cr.save(); cr.translate(W / 2, 1060); cr.rotate(0.05)
+    rrect(cr, -230, -310, 460, 620, 16); cr.set_source_rgba(0.06, 0.06, 0.08, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, a); cr.set_line_width(6); cr.stroke()
+    cr.rectangle(-230, -310, 50, 620); cr.set_source_rgba(0.02, 0.02, 0.03, a); cr.fill()
+    for i in range(3): candle(cr, -60 + i * 90, 220, a, 1.0, t, h=80 + i * 20)
+    text(cr, "HORROR", 30, -200, 64, (0.75, 1, 0.35), stroke=0, alpha=a)
+    cr.restore()
+
 MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "tentacles": m_tentacles, "kraken": m_kraken,
           "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy,
-          "crab": m_crab, "crab_drop": m_crab_drop, "station": m_station, "terminal": m_terminal}
+          "crab": m_crab, "crab_drop": m_crab_drop, "station": m_station, "terminal": m_terminal,
+          "cat": m_cat, "cat_vanish": m_cat_vanish, "cat_small": m_cat_small, "graves": m_graves, "candles": m_candles,
+          "magazine": m_magazine, "book": m_book}
 
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
