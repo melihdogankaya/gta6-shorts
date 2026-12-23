@@ -25,7 +25,7 @@ Scene `type` (layout in the upper half; captions always sit low):
 - `cta`: `big` (e.g. "PART 2"), `button`
 - `plain`: motif + captions only
 
-Optional per scene: `motif` (string or list) from skeleton, diver, shipwreck, tentacles, kraken, stars, car, money, phone, trophy, crab, crab_drop (crab falls from rafters), station (swamp research station with antennas), terminal (computer typing a password), cat (black cat with glowing eyes), cat_vanish (cat disappears in smoke), cat_small, graves (small pet graves on a hill), candles (altar, last candle lights up), magazine (page scanned by a phone), book;
+Optional per scene: `motif` (string or list) from skeleton, diver, shipwreck, tentacles, kraken, stars, car, money, phone, trophy, crab, crab_drop (crab falls from rafters), station (swamp research station with antennas), terminal (computer typing a password), cat (black cat with glowing eyes), cat_vanish (cat disappears in smoke), cat_small, graves (small pet graves on a hill), candles (altar, last candle lights up), magazine (page scanned by a phone), book, radio (boombox with sound rings), waveform (music bars + distorted hidden voice), signs (broken road signs in a marsh), lighthouse (offshore lighthouse that flickers in and out), ruins (sunken pillars, steps, stone ring, dive tanks), door (sealed stone entrance with rubble and a glowing ?);
 `motif_alpha`; `dark: true` (darkens the background from this scene on); `theme`.
 
 Rules: all art is original vector drawing. Never Rockstar footage, screenshots, logos, Lucia/Jason likeness or the GTA VI logo style.

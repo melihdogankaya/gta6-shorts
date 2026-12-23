@@ -1,0 +1,54 @@
+{
+  "slug": "2026-12-23-radio-atlantis",
+  "theme": "ocean",
+  "voice": "am_michael",
+  "highlight": ["radio", "secret", "voice", "circo", "loco", "rhythm", "night", "distorted", "marshes", "broken", "signs", "edge", "map", "lighthouse", "grass", "glass", "leonida", "bay", "mariana", "county", "pillars", "steps", "circle", "tanks", "atlantis", "entrance", "rockstar", "inside"],
+  "scenes": [
+    {
+      "text": "A song on GTA 6's radio hides a secret voice, and nobody has cracked it.",
+      "type": "hook", "title": "GTA 6", "subtitle": "THE HIDDEN VOICE", "pill": "STILL UNSOLVED",
+      "motif": "radio", "theme": "city"
+    },
+    {
+      "text": "On Circo Loco Records Radio, one minute forty-eight into Rhythm of the Night, a distorted voice cuts in.",
+      "type": "bigtext", "big": "1:48", "small": "RHYTHM OF THE NIGHT", "color": "pink",
+      "motif": "waveform", "theme": "city"
+    },
+    {
+      "text": "It gives directions: past the marshes, past the broken signs, to the edge of the map.",
+      "type": "reveal",
+      "items": [{"text": "PAST THE MARSHES", "color": "white"}, {"text": "BROKEN SIGNS", "color": "orange"}, {"text": "EDGE OF THE MAP", "color": "teal"}],
+      "size": 84, "motif": "signs", "theme": "night"
+    },
+    {
+      "text": "A lighthouse far offshore that keeps vanishing. And a city under grass, or is it glass?",
+      "type": "reveal",
+      "items": [{"text": "CITY UNDER GRASS?", "color": "white"}, {"text": "...OR GLASS?", "color": "pink"}],
+      "size": 88, "motif": "lighthouse", "theme": "sunset"
+    },
+    {
+      "text": "Players followed it into Leonida Bay, south of the Mariana County coast, and dove.",
+      "type": "map", "region": "Mariana", "place": "Leonida Bay", "direction": "south", "marker": "DIVE HERE", "land": "east"
+    },
+    {
+      "text": "On the seabed: stone pillars, steps, a giant stone circle and old diving tanks.",
+      "type": "pill", "pill": "SUNKEN RUINS", "color": "teal", "y": 440,
+      "motif": ["ruins", "diver"]
+    },
+    {
+      "text": "Fans call it Atlantis. But one thing down there stops everyone.",
+      "type": "bigtext", "big": "ATLANTIS?", "size": 170, "color": "orange",
+      "motif": "ruins", "motif_alpha": 0.6
+    },
+    {
+      "text": "An entrance nobody has gotten through. And Rockstar still hasn't said a word.",
+      "type": "pill", "pill": "SEALED", "color": "pink", "y": 440,
+      "motif": "door", "dark": true
+    },
+    {
+      "text": "Follow to see who gets inside first.",
+      "type": "cta", "big": "WHO GETS IN?", "button": "FOLLOW",
+      "motif": "door", "motif_alpha": 0.4
+    }
+  ]
+}

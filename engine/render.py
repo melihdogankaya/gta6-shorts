@@ -495,11 +495,163 @@ def m_book(cr, t, k, a=1.0):
     text(cr, "HORROR", 30, -200, 64, (0.75, 1, 0.35), stroke=0, alpha=a)
     cr.restore()
 
+def m_radio(cr, t, k, a=1.0):
+    """Generic retro boombox with pulsing speakers and sound rings (original drawing)."""
+    cr.save(); cr.translate(W / 2, 1080)
+    for i in range(4):  # sound rings
+        p = ((t * 0.8 + i * 0.25) % 1.0)
+        cr.new_path(); cr.arc(0, 0, 330 + p * 260, 0, 2 * math.pi); cr.set_source_rgba(*TEAL, 0.35 * (1 - p) * a); cr.set_line_width(6); cr.stroke()
+    cr.new_path(); cr.move_to(-200, -170); cr.curve_to(-200, -300, 200, -300, 200, -170)
+    cr.set_source_rgba(0.6, 0.65, 0.7, a); cr.set_line_width(22); cr.stroke()
+    rrect(cr, -380, -180, 760, 380, 40); cr.set_source_rgba(0.08, 0.10, 0.16, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, a); cr.set_line_width(8); cr.stroke()
+    rrect(cr, -150, -140, 300, 90, 14); cr.set_source_rgba(0.03, 0.14, 0.12, a); cr.fill()
+    for i in range(9):  # tuning scale
+        x = -125 + i * 31; cr.new_path(); cr.move_to(x, -125); cr.line_to(x, -105 + (i % 2) * 10); cr.set_source_rgba(*TEAL, 0.6 * a); cr.set_line_width(3); cr.stroke()
+    nx = -110 + 220 * (0.5 + 0.5 * math.sin(t * 0.7))
+    cr.new_path(); cr.move_to(nx, -135); cr.line_to(nx, -60); cr.set_source_rgba(*ORANGE, a); cr.set_line_width(5); cr.stroke()
+    for sx in (-235, 235):
+        pulse = 1 + 0.06 * abs(math.sin(t * 7.3 + sx))
+        cr.new_path(); cr.arc(sx, 20, 120 * pulse, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(6); cr.stroke()
+        cr.new_path(); cr.arc(sx, 20, 70 * pulse, 0, 2 * math.pi); cr.set_source_rgba(0.15, 0.2, 0.28, a); cr.fill()
+        cr.new_path(); cr.arc(sx, 20, 24, 0, 2 * math.pi); cr.set_source_rgba(*PINK, a); cr.fill()
+    for i, bx in enumerate((-90, -30, 30, 90)):
+        rrect(cr, bx - 22, 40, 44, 90, 10); cr.set_source_rgba(*(ORANGE if i == 1 else (0.3, 0.35, 0.42)), a); cr.fill()
+    cr.restore()
+
+def m_waveform(cr, t, k, a=1.0):
+    """Music bars with a distorted hidden voice line breaking through."""
+    cy = 1050; n = 34
+    for i in range(n):
+        x = 90 + i * (W - 180) / (n - 1)
+        h = 40 + 150 * abs(math.sin(t * 5 + i * 0.7) * math.cos(t * 1.7 + i * 0.3))
+        rrect(cr, x - 9, cy - h, 18, h * 2, 9); cr.set_source_rgba(*TEAL, 0.55 * a); cr.fill()
+    p = ease((k - 0.25) * 3)
+    if p > 0:
+        cr.new_path()
+        for j in range(0, 181):
+            x = 70 + j * (W - 140) / 180
+            gl = 0 if random.random() > 0.08 else random.uniform(-60, 60)
+            y = cy + math.sin(j * 0.35 + t * 9) * 70 * p * math.sin(j * 0.05 + t) + gl * p
+            (cr.move_to if j == 0 else cr.line_to)(x, y)
+        cr.set_source_rgba(*PINK, 0.25 * a); cr.set_line_width(22); cr.stroke_preserve()
+        cr.set_source_rgba(*PINK, a); cr.set_line_width(7); cr.stroke()
+        if int(t * 8) % 5 == 0:  # glitch slice
+            cr.rectangle(0, cy - 120 + (int(t * 37) % 200), W, 10); cr.set_source_rgba(*PINK, 0.35 * a); cr.fill()
+
+def road_sign(cr, x, y, s, rot, a, kind):
+    cr.save(); cr.translate(x, y); cr.scale(s, s)
+    cr.rectangle(-8, -120, 16, 120); cr.set_source_rgba(0.45, 0.47, 0.5, a); cr.fill()  # stub
+    cr.translate(0, -120); cr.rotate(rot)
+    cr.rectangle(-8, -150, 16, 150); cr.set_source_rgba(0.45, 0.47, 0.5, a); cr.fill()  # snapped part
+    cr.translate(0, -190)
+    if kind == 0:
+        cr.new_path(); cr.move_to(0, -80); cr.line_to(80, 0); cr.line_to(0, 80); cr.line_to(-80, 0); cr.close_path(); c = ORANGE
+    else:
+        rrect(cr, -110, -55, 220, 110, 10); c = (0.15, 0.55, 0.40) if kind == 1 else (0.85, 0.85, 0.85)
+    cr.set_source_rgba(*c, a); cr.fill_preserve(); cr.set_source_rgba(*INK, a); cr.set_line_width(6); cr.stroke()
+    cr.set_source_rgba(*INK, 0.5 * a)  # bullet dents / rust holes
+    for dx, dy in ((-30, -10), (25, 15), (5, -25)):
+        cr.new_path(); cr.arc(dx, dy, 7, 0, 2 * math.pi); cr.fill()
+    cr.restore()
+
+def m_signs(cr, t, k, a=1.0):
+    base = 1330
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.03, 0.09, 0.08, 0.95 * a); cr.fill()
+    for i in range(6):
+        y = base + 30 + i * 45; x0 = (t * 25 + i * 130) % 400
+        cr.new_path(); cr.move_to(x0, y); cr.line_to(x0 + 180, y); cr.set_source_rgba(*TEAL, 0.15 * a); cr.set_line_width(3); cr.stroke()
+    for i, (x, s, rot, kind) in enumerate(((210, 1.0, -0.45, 0), (560, 1.15, 0.3, 1), (880, 0.9, -0.2, 2))):
+        kk = back((k - i * 0.15) * 3)
+        if kk > 0: road_sign(cr, x, base + 10, s * kk, rot + math.sin(t + i) * 0.02, a, kind)
+    for i in range(18):  # reeds
+        x = 10 + i * 62; hh = 110 + (i * 41) % 100; sw = math.sin(t * 1.4 + i) * 10
+        cr.new_path(); cr.move_to(x, base + 20); cr.curve_to(x, base - hh / 2, x + sw, base - hh, x + sw * 1.5, base - hh)
+        cr.set_source_rgba(0.08, 0.30, 0.22, a); cr.set_line_width(8); cr.stroke()
+
+def m_lighthouse(cr, t, k, a=1.0):
+    """Distant lighthouse on open sea that flickers in and out."""
+    hz = 1200
+    cr.rectangle(0, hz, W, H - hz); cr.set_source_rgba(0.02, 0.07, 0.12, a); cr.fill()
+    for i in range(10):
+        y = hz + 20 + i * 38; x0 = (t * (20 + i * 4) + i * 170) % (W + 200) - 200
+        cr.new_path(); cr.move_to(x0, y); cr.line_to(x0 + 140 + i * 10, y); cr.set_source_rgba(0.6, 0.9, 1, 0.12 * a); cr.set_line_width(3); cr.stroke()
+    vis = 0.15 + 0.85 * ease(0.5 + 1.5 * math.sin(t * 1.3))  # appears and disappears
+    la = a * vis; x, y = 720, hz
+    cr.new_path(); cr.move_to(x - 60, y); cr.line_to(x - 34, y - 300); cr.line_to(x + 34, y - 300); cr.line_to(x + 60, y); cr.close_path()
+    cr.set_source_rgba(0.9, 0.9, 0.92, la); cr.fill()
+    for j in range(3):
+        yy = y - 60 - j * 90; cr.new_path(); cr.move_to(x - 56 + j * 8, yy); cr.line_to(x + 56 - j * 8, yy); cr.line_to(x + 52 - j * 8, yy - 36); cr.line_to(x - 52 + j * 8, yy - 36); cr.close_path()
+        cr.set_source_rgba(*PINK, la); cr.fill()
+    cr.rectangle(x - 44, y - 330, 88, 30); cr.set_source_rgba(0.2, 0.22, 0.26, la); cr.fill()
+    cr.rectangle(x - 30, y - 390, 60, 60); cr.set_source_rgba(1, 0.9, 0.5, la); cr.fill()
+    cr.new_path(); cr.move_to(x - 40, y - 390); cr.line_to(0 + x, y - 440); cr.line_to(x + 40, y - 390); cr.close_path(); cr.set_source_rgba(0.2, 0.22, 0.26, la); cr.fill()
+    ang = t * 1.6
+    for sg in (0, math.pi):
+        aa = ang + sg; ex, ey = x + math.cos(aa) * 900, y - 360 + math.sin(aa) * 120
+        g = cairo.LinearGradient(x, y - 360, ex, ey); g.add_color_stop_rgba(0, 1, 0.9, 0.5, 0.45 * la); g.add_color_stop_rgba(1, 1, 0.9, 0.5, 0)
+        cr.new_path(); cr.move_to(x, y - 360); cr.line_to(ex, ey - 70); cr.line_to(ex, ey + 70); cr.close_path(); cr.set_source(g); cr.fill()
+    cr.rectangle(x - 80, y - 4, 160, 14); cr.set_source_rgba(1, 0.9, 0.5, 0.25 * la); cr.fill()  # reflection
+
+def m_ruins(cr, t, k, a=1.0):
+    """Generic sunken stone ruins: ring, pillars, steps, dive tanks (original drawing)."""
+    sea = 1340; stone = (0.32, 0.38, 0.40); dark = (0.16, 0.21, 0.24)
+    cr.save(); cr.translate(W / 2, sea - 160); cr.scale(1, 0.38)
+    cr.new_path(); cr.arc(0, 0, 400, 0, 2 * math.pi); cr.new_sub_path(); cr.arc_negative(0, 0, 320, 2 * math.pi, 0)
+    cr.restore(); cr.set_source_rgba(*dark, a); cr.fill()
+    cr.new_path(); cr.move_to(0, sea); cr.curve_to(300, sea - 40, 700, sea - 30, W, sea - 10); cr.line_to(W, H); cr.line_to(0, H); cr.close_path()
+    cr.set_source_rgba(0.06, 0.12, 0.14, a); cr.fill()
+    for i, (x, h, broken) in enumerate(((170, 430, False), (330, 300, True), (750, 380, False), (910, 250, True))):
+        kk = ease((k - i * 0.08) * 4)
+        if kk <= 0: continue
+        hh = h * kk
+        cr.rectangle(x - 38, sea - hh, 76, hh); cr.set_source_rgba(*stone, a); cr.fill()
+        for j in range(1, 4):
+            cr.new_path(); cr.move_to(x - 20 + j * 10, sea - hh + 10); cr.line_to(x - 20 + j * 10, sea - 10); cr.set_source_rgba(*dark, a); cr.set_line_width(4); cr.stroke()
+        if broken:
+            cr.new_path(); cr.move_to(x - 38, sea - hh); cr.line_to(x - 10, sea - hh - 30); cr.line_to(x + 12, sea - hh - 8); cr.line_to(x + 38, sea - hh - 26); cr.line_to(x + 38, sea - hh); cr.close_path(); cr.set_source_rgba(*stone, a); cr.fill()
+        else:
+            cr.rectangle(x - 56, sea - hh - 30, 112, 30); cr.set_source_rgba(*stone, a); cr.fill()
+    for j in range(4):  # steps
+        w = 360 - j * 70; cr.rectangle(W / 2 - w / 2, sea - 40 - j * 40, w, 40); cr.set_source_rgba(*(stone if j % 2 == 0 else (0.28, 0.33, 0.35)), a); cr.fill()
+    for (x, y, r) in ((280, sea - 30, 0.25), (800, sea - 26, -0.35)):  # dive tanks on the seabed
+        cr.save(); cr.translate(x, y); cr.rotate(r); rrect(cr, -70, -20, 140, 40, 20); cr.set_source_rgba(*ORANGE, 0.9 * a); cr.fill()
+        cr.rectangle(70, -8, 22, 16); cr.set_source_rgba(0.5, 0.5, 0.55, a); cr.fill(); cr.restore()
+    for i in range(9):  # seaweed
+        x = 40 + i * 125; sw = math.sin(t * 1.2 + i) * 22
+        if 230 < x < 850: continue
+        cr.new_path(); cr.move_to(x, sea + 20); cr.curve_to(x + sw, sea - 60, x - sw, sea - 130, x + sw, sea - 200)
+        cr.set_source_rgba(0.10, 0.45, 0.35, 0.8 * a); cr.set_line_width(10); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+
+def m_door(cr, t, k, a=1.0):
+    """Sealed stone entrance blocked by rubble, with a pulsing question mark."""
+    cx, base = W / 2, 1360; stone = (0.30, 0.35, 0.38)
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.05, 0.10, 0.12, a); cr.fill()
+    cr.new_path(); cr.move_to(cx - 300, base); cr.line_to(cx - 300, base - 420); cr.arc(cx, base - 420, 300, math.pi, 2 * math.pi); cr.line_to(cx + 300, base); cr.close_path()
+    cr.set_source_rgba(*stone, a); cr.fill()
+    for i in range(9):  # arch blocks
+        ang = math.pi + i * math.pi / 8
+        cr.new_path(); cr.move_to(cx + math.cos(ang) * 200, base - 420 + math.sin(ang) * 200); cr.line_to(cx + math.cos(ang) * 300, base - 420 + math.sin(ang) * 300)
+        cr.set_source_rgba(0.18, 0.22, 0.25, a); cr.set_line_width(5); cr.stroke()
+    cr.new_path(); cr.move_to(cx - 200, base); cr.line_to(cx - 200, base - 420); cr.arc(cx, base - 420, 200, math.pi, 2 * math.pi); cr.line_to(cx + 200, base); cr.close_path()
+    cr.set_source_rgba(0.01, 0.02, 0.03, a); cr.fill()
+    pr = 0.6 + 0.4 * math.sin(t * 3)
+    g = cairo.RadialGradient(cx, base - 420, 10, cx, base - 420, 220); g.add_color_stop_rgba(0, *PINK, 0.35 * pr * a); g.add_color_stop_rgba(1, *PINK, 0)
+    cr.set_source(g); cr.new_path(); cr.arc(cx, base - 420, 220, 0, 2 * math.pi); cr.fill()
+    text(cr, "?", cx, base - 340, 240, PINK, stroke=0, alpha=(0.5 + 0.5 * pr) * a)
+    random.seed(5)
+    for i in range(14):  # rubble
+        rx = cx - 210 + random.uniform(0, 420); ry = base - random.uniform(0, 170); r = random.uniform(30, 60)
+        cr.new_path()
+        for j in range(6):
+            aa = j * math.pi / 3 + random.uniform(-0.3, 0.3); (cr.move_to if j == 0 else cr.line_to)(rx + math.cos(aa) * r, ry + math.sin(aa) * r * 0.8)
+        cr.close_path(); cr.set_source_rgba(*(stone if i % 2 else (0.24, 0.28, 0.31)), a); cr.fill()
+
 MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "tentacles": m_tentacles, "kraken": m_kraken,
           "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy,
           "crab": m_crab, "crab_drop": m_crab_drop, "station": m_station, "terminal": m_terminal,
           "cat": m_cat, "cat_vanish": m_cat_vanish, "cat_small": m_cat_small, "graves": m_graves, "candles": m_candles,
-          "magazine": m_magazine, "book": m_book}
+          "magazine": m_magazine, "book": m_book, "radio": m_radio, "waveform": m_waveform, "signs": m_signs,
+          "lighthouse": m_lighthouse, "ruins": m_ruins, "door": m_door}
 
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
