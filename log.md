@@ -6,6 +6,7 @@
 | 2026-12-16 | Kraken wrapped around a sunken ship SE of Gloriana Key (Part 2) | specs/2026-12-18-kraken.json | https://www.youtube.com/watch?v=5QNvinZIC0E |
 | 2026-12-18 | Karkinos giant crab: CLEAVES password ambush at the Pelican Valley swamp station, hunt in Wetman Bay (Part 3) | specs/2026-12-18-karkinos.json | https://www.youtube.com/watch?v=H-9sjoC-P1Y |
 | 2026-12-21 | Pet Cemetery ghost cat: black cat in Grayson (Lummox County), Benson office Zombie Deer tattoo, last candle revives Gomez (Pet Sematary nod) | specs/2026-12-21-pet-cemetery.json | https://www.youtube.com/watch?v=4-71djFVmSg |
+| 2026-12-23 | Hidden radio voice (Rhythm of the Night, CircoLoco Records Radio, 1:48) leads to sunken "Atlantis" ruins in Leonida Bay south of the Mariana County coast; entrance still sealed | specs/2026-12-23-radio-atlantis.json | https://www.youtube.com/watch?v=VL_w6Qvpas4 |
 
 ## Ready, waiting for approval
-- 2026-12-23: Hidden radio voice (Rhythm of the Night, CircoLoco Records Radio, 1:48) leads to sunken "Atlantis" ruins in Leonida Bay south of the Mariana County coast; entrance still sealed. specs/2026-12-23-radio-atlantis.json
+(none)
