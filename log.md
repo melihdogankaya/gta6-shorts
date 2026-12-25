@@ -7,6 +7,7 @@
 | 2026-12-18 | Karkinos giant crab: CLEAVES password ambush at the Pelican Valley swamp station, hunt in Wetman Bay (Part 3) | specs/2026-12-18-karkinos.json | https://www.youtube.com/watch?v=H-9sjoC-P1Y |
 | 2026-12-21 | Pet Cemetery ghost cat: black cat in Grayson (Lummox County), Benson office Zombie Deer tattoo, last candle revives Gomez (Pet Sematary nod) | specs/2026-12-21-pet-cemetery.json | https://www.youtube.com/watch?v=4-71djFVmSg |
 | 2026-12-23 | Hidden radio voice (Rhythm of the Night, CircoLoco Records Radio, 1:48) leads to sunken "Atlantis" ruins in Leonida Bay south of the Mariana County coast; entrance still sealed | specs/2026-12-23-radio-atlantis.json | https://www.youtube.com/watch?v=VL_w6Qvpas4 |
+| 2026-12-25 | Self-aware NPC: Belville house (just north of Vice City) garage conspiracy board "It's a simulation", J+L notes, Number 6; same house in a 2021 San Andreas DE UFO photo | specs/2026-12-25-self-aware-npc.json | https://www.youtube.com/watch?v=_qa120uO0X8 |
 
 ## Ready, waiting for approval
 (none)
