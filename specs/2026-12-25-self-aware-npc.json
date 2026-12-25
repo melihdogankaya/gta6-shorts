@@ -1,0 +1,165 @@
+{
+  "slug": "2026-12-25-self-aware-npc",
+  "theme": "night",
+  "voice": "am_michael",
+  "highlight": [
+    "trapped",
+    "video",
+    "game",
+    "belville",
+    "vice",
+    "city",
+    "dream",
+    "house",
+    "garage",
+    "red",
+    "string",
+    "simulation",
+    "alive",
+    "die",
+    "loop",
+    "doppelgangers",
+    "vanishing",
+    "doors",
+    "j",
+    "l",
+    "free",
+    "twist",
+    "rockstar",
+    "san",
+    "andreas",
+    "ufo",
+    "exact",
+    "early",
+    "number",
+    "explained"
+  ],
+  "scenes": [
+    {
+      "text": "A man in GTA 6 knows he's trapped inside a video game.",
+      "type": "hook",
+      "title": "GTA 6",
+      "subtitle": "THE SELF-AWARE NPC",
+      "pill": "HE KNOWS",
+      "motif": "board",
+      "motif_alpha": 0.85
+    },
+    {
+      "text": "His house is in Belville, just north of Vice City, with a Dream House sale sign out front.",
+      "type": "map",
+      "place": "Vice City",
+      "direction": "north",
+      "marker": "BELVILLE",
+      "land": "east",
+      "theme": "sunset"
+    },
+    {
+      "text": "Inside the garage: red string, photos, and one note dead center. It's a simulation.",
+      "type": "bigtext",
+      "big": "IT'S A SIMULATION",
+      "size": 110,
+      "color": "pink",
+      "motif": "house",
+      "theme": "sunset",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "We were never alive. We don't die. We are in a loop.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "WE WERE NEVER ALIVE",
+          "color": "white"
+        },
+        {
+          "text": "WE DON'T DIE",
+          "color": "teal"
+        },
+        {
+          "text": "WE ARE IN A LOOP",
+          "color": "pink"
+        }
+      ],
+      "size": 84,
+      "motif": "board",
+      "motif_alpha": 0.55
+    },
+    {
+      "text": "He tracks pedestrian doppelgangers, cars vanishing around corners, and doors that won't open.",
+      "type": "checklist",
+      "items": [
+        [
+          "Doppelganger pedestrians",
+          true
+        ],
+        [
+          "Cars vanish around corners",
+          true
+        ],
+        [
+          "Doors that won't open",
+          true
+        ]
+      ],
+      "motif": "clones",
+      "theme": "city"
+    },
+    {
+      "text": "Then: Who is J? Who is L? J plus L are the only free ones.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "WHO IS J?",
+          "color": "white"
+        },
+        {
+          "text": "WHO IS L?",
+          "color": "white"
+        },
+        {
+          "text": "J+L = THE ONLY FREE ONES",
+          "color": "orange"
+        }
+      ],
+      "size": 84,
+      "motif": "board",
+      "motif_alpha": 0.55
+    },
+    {
+      "text": "The twist? In 2021, Rockstar hid a photo in San Andreas Definitive Edition: a palm tree house with a UFO above it.",
+      "type": "bigtext",
+      "big": "2021",
+      "small": "SAN ANDREAS DE",
+      "color": "teal",
+      "motif": "ufo_photo"
+    },
+    {
+      "text": "Players say it's this exact house. Five years early.",
+      "type": "pill",
+      "pill": "5 YEARS EARLY",
+      "color": "orange",
+      "y": 480,
+      "motif": "house",
+      "theme": "sunset",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "And one note still has no answer: Number 6, what does it mean?",
+      "type": "bigtext",
+      "big": "NUMBER 6?",
+      "size": 170,
+      "color": "orange",
+      "motif": "board",
+      "motif_alpha": 0.5,
+      "dark": true
+    },
+    {
+      "text": "Rockstar still hasn't explained it. Follow if you believe him.",
+      "type": "cta",
+      "big": "IS HE RIGHT?",
+      "button": "FOLLOW",
+      "motif": "board",
+      "motif_alpha": 0.35
+    }
+  ]
+}

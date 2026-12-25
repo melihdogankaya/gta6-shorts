@@ -646,12 +646,145 @@ def m_door(cr, t, k, a=1.0):
             aa = j * math.pi / 3 + random.uniform(-0.3, 0.3); (cr.move_to if j == 0 else cr.line_to)(rx + math.cos(aa) * r, ry + math.sin(aa) * r * 0.8)
         cr.close_path(); cr.set_source_rgba(*(stone if i % 2 else (0.24, 0.28, 0.31)), a); cr.fill()
 
+def note(cr, x, y, w, h, rot, a, c=(0.97, 0.93, 0.70), label=None, lc=INK, size=34):
+    cr.save(); cr.translate(x, y); cr.rotate(rot)
+    cr.rectangle(-w / 2 + 6, -h / 2 + 8, w, h); cr.set_source_rgba(0, 0, 0, 0.35 * a); cr.fill()
+    cr.rectangle(-w / 2, -h / 2, w, h); cr.set_source_rgba(*c, a); cr.fill()
+    if label: text(cr, label, 0, size * 0.36, size, lc, FONT2, stroke=0, alpha=a, maxw=w - 16)
+    else:
+        for j in range(3):
+            cr.new_path(); cr.move_to(-w / 2 + 14, -h / 2 + 22 + j * 18); cr.line_to(w / 2 - 14 - (j % 2) * 30, -h / 2 + 22 + j * 18)
+            cr.set_source_rgba(*INK, 0.45 * a); cr.set_line_width(4); cr.stroke()
+    cr.restore()
+
+def pin(cr, x, y, a):
+    cr.new_path(); cr.arc(x, y, 11, 0, 2 * math.pi); cr.set_source_rgba(0.85, 0.12, 0.15, a); cr.fill()
+    cr.new_path(); cr.arc(x - 3, y - 3, 4, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, 0.6 * a); cr.fill()
+
+def mini_house(cr, x, y, s, a, c=(0.25, 0.30, 0.38)):
+    cr.save(); cr.translate(x, y); cr.scale(s, s)
+    cr.rectangle(-50, -40, 100, 40); cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.move_to(-62, -40); cr.line_to(0, -80); cr.line_to(62, -40); cr.close_path(); cr.fill()
+    cr.rectangle(-12, -24, 24, 24); cr.set_source_rgba(1, 0.85, 0.5, a); cr.fill()
+    cr.restore()
+
+def m_board(cr, t, k, a=1.0):
+    """Conspiracy cork board: pinned notes and photos linked by red string (original drawing)."""
+    x0, y0, w, h = 120, 780, 840, 560
+    rrect(cr, x0 - 18, y0 - 18, w + 36, h + 36, 14); cr.set_source_rgba(0.30, 0.20, 0.12, a); cr.fill()
+    cr.rectangle(x0, y0, w, h); cr.set_source_rgba(0.62, 0.45, 0.28, a); cr.fill()
+    random.seed(11)
+    for _ in range(160):
+        cr.new_path(); cr.arc(x0 + random.uniform(0, w), y0 + random.uniform(0, h), random.uniform(1.5, 3.5), 0, 2 * math.pi)
+        cr.set_source_rgba(0.45, 0.31, 0.18, 0.6 * a); cr.fill()
+    cx, cy = 540, 1060
+    items = [(250, 870, 150, 110, -0.08, None, "photo"), (830, 870, 150, 110, 0.07, None, "photo"),
+             (240, 1240, 140, 100, 0.06, "J?", None), (420, 1265, 140, 100, -0.05, "L?", None),
+             (840, 1235, 150, 110, -0.06, "6", None), (690, 1265, 120, 90, 0.08, None, None),
+             (380, 880, 120, 90, 0.05, None, None), (690, 880, 120, 90, -0.06, None, None)]
+    p = ease((k - 0.1) * 2.2)
+    for (x, y, ww, hh, r, lab, kind) in items:  # red string from the centre note
+        ex, ey = cx + (x - cx) * p, cy + (y - cy) * p
+        cr.new_path(); cr.move_to(cx, cy); cr.line_to(ex, ey); cr.set_source_rgba(0.85, 0.10, 0.12, a); cr.set_line_width(4); cr.stroke()
+    for (x, y, ww, hh, r, lab, kind) in items:
+        if kind == "photo":
+            note(cr, x, y, ww, hh, r, a, c=(0.95, 0.95, 0.95), label=" ")
+            cr.save(); cr.translate(x, y); cr.rotate(r); cr.rectangle(-ww / 2 + 10, -hh / 2 + 10, ww - 20, hh - 30); cr.set_source_rgba(0.18, 0.28, 0.36, a); cr.fill()
+            mini_house(cr, 0, hh / 2 - 22, 0.6, a, (0.08, 0.12, 0.16)); cr.restore()
+        else:
+            note(cr, x, y, ww, hh, r, a, label=lab, size=60)
+        pin(cr, x, y - hh / 2 + 12, a)
+    note(cr, cx, cy, 330, 120, -0.03, a, c=(1, 1, 1), label="IT'S A SIMULATION", lc=(0.75, 0.05, 0.10), size=40)
+    pin(cr, cx, cy - 48, a)
+
+def m_house(cr, t, k, a=1.0):
+    """Generic suburban house with palms, a sale sign and a garage glowing inside (original drawing)."""
+    base = 1380
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.05, 0.12, 0.08, a); cr.fill()
+    for px, s in ((120, 1.0), (960, 0.85)):
+        cr.save(); cr.translate(px, base); cr.scale(s, s)
+        cr.new_path(); cr.move_to(-8, 0); cr.curve_to(-20, -150, 10, -330, 24, -460); cr.line_to(36, -458); cr.curve_to(24, -330, 8, -150, 10, 0); cr.close_path()
+        cr.set_source_rgba(0.06, 0.04, 0.10, a); cr.fill()
+        for j in range(6):
+            ang = -math.pi / 2 + (j - 2.5) * 0.6 + math.sin(t * 1.2 + j) * 0.05
+            cr.new_path(); cr.move_to(30, -460); ex, ey = 30 + math.cos(ang) * 200, -460 + math.sin(ang) * 200 + 100
+            cr.curve_to(30 + math.cos(ang) * 90, -460 + math.sin(ang) * 120, ex - 15, ey - 50, ex, ey)
+            cr.set_line_width(20); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        cr.restore()
+    hx, hw, hh = 250, 600, 300
+    cr.rectangle(hx, base - hh, hw, hh); cr.set_source_rgba(0.88, 0.84, 0.76, a); cr.fill()
+    cr.new_path(); cr.move_to(hx - 40, base - hh); cr.line_to(hx + hw / 2, base - hh - 150); cr.line_to(hx + hw + 40, base - hh); cr.close_path()
+    cr.set_source_rgba(0.55, 0.22, 0.20, a); cr.fill()
+    for wx in (hx + 60, hx + 190):
+        cr.rectangle(wx, base - 230, 90, 80); cr.set_source_rgba(1, 0.85, 0.5, 0.9 * a); cr.fill()
+        cr.new_path(); cr.move_to(wx + 45, base - 230); cr.line_to(wx + 45, base - 150); cr.set_source_rgba(0.88, 0.84, 0.76, a); cr.set_line_width(6); cr.stroke()
+    gx, gw, gh = hx + 330, 230, 200
+    cr.rectangle(gx, base - gh, gw, gh); cr.set_source_rgba(0.04, 0.03, 0.05, a); cr.fill()
+    pr = 0.6 + 0.4 * math.sin(t * 2.5)
+    g = cairo.LinearGradient(0, base - gh, 0, base); g.add_color_stop_rgba(0, 0.85, 0.10, 0.15, 0.15 * a); g.add_color_stop_rgba(1, 0.85, 0.10, 0.15, 0.55 * pr * a)
+    cr.rectangle(gx, base - gh, gw, gh); cr.set_source(g); cr.fill()
+    op = 0.75 - 0.35 * ease(k * 2)  # garage door slides up
+    cr.rectangle(gx, base - gh, gw, gh * op); cr.set_source_rgba(0.75, 0.72, 0.66, a); cr.fill()
+    for j in range(1, 6):
+        y = base - gh + j * gh * op / 6; cr.new_path(); cr.move_to(gx, y); cr.line_to(gx + gw, y); cr.set_source_rgba(0.55, 0.52, 0.48, a); cr.set_line_width(3); cr.stroke()
+    sx, sy = 190, base + 40
+    cr.rectangle(sx - 6, sy - 200, 12, 200); cr.set_source_rgba(0.9, 0.9, 0.9, a); cr.fill()
+    rrect(cr, sx - 120, sy - 260, 240, 90, 10); cr.set_source_rgba(*PINK, a); cr.fill()
+    text(cr, "DREAM HOUSE", sx, sy - 202, 34, WHITE, stroke=0, alpha=a, maxw=220)
+
+def m_ufo_photo(cr, t, k, a=1.0):
+    """Faded instant photo pinned to a wall: palm-tree house with a UFO overhead (original drawing)."""
+    cr.save(); cr.translate(W / 2, 1090); cr.rotate(-0.05 + 0.03 * math.sin(t * 0.8))
+    rrect(cr, -290, -330, 580, 660, 8); cr.set_source_rgba(0, 0, 0, 0.4 * a); cr.fill()
+    rrect(cr, -280, -340, 560, 660, 8); cr.set_source_rgba(0.95, 0.93, 0.88, a); cr.fill()
+    cr.rectangle(-250, -310, 500, 480)
+    g = cairo.LinearGradient(0, -310, 0, 170); g.add_color_stop_rgba(0, 0.10, 0.10, 0.25, a); g.add_color_stop_rgba(1, 0.55, 0.35, 0.40, a)
+    cr.set_source(g); cr.fill()
+    cr.save(); cr.rectangle(-250, -310, 500, 480); cr.clip()
+    uy = -190 + 10 * math.sin(t * 2); ux = 20 + 15 * math.sin(t * 0.9)
+    bg_ = cairo.LinearGradient(0, uy, 0, 170); bg_.add_color_stop_rgba(0, 0.6, 1, 0.9, 0.55 * a); bg_.add_color_stop_rgba(1, 0.6, 1, 0.9, 0.05)
+    cr.new_path(); cr.move_to(ux - 40, uy + 20); cr.line_to(ux + 40, uy + 20); cr.line_to(ux + 140, 170); cr.line_to(ux - 140, 170); cr.close_path(); cr.set_source(bg_); cr.fill()
+    cr.save(); cr.translate(ux, uy); cr.scale(1, 0.32); cr.new_path(); cr.arc(0, 0, 120, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0.75, 0.78, 0.82, a); cr.fill()
+    cr.save(); cr.translate(ux, uy - 18); cr.scale(1, 0.7); cr.new_path(); cr.arc(0, 0, 50, math.pi, 2 * math.pi); cr.restore(); cr.set_source_rgba(*TEAL, 0.9 * a); cr.fill()
+    for i in range(5):
+        on = 0.5 + 0.5 * math.sin(t * 6 + i)
+        cr.new_path(); cr.arc(ux - 80 + i * 40, uy + 8, 8, 0, 2 * math.pi); cr.set_source_rgba(*ORANGE, (0.4 + 0.6 * on) * a); cr.fill()
+    cr.rectangle(-250, 110, 500, 60); cr.set_source_rgba(0.08, 0.14, 0.10, a); cr.fill()
+    mini_house(cr, 20, 112, 1.6, a, (0.10, 0.10, 0.16))
+    for px in (-180, 190):
+        cr.save(); cr.translate(px, 112)
+        cr.new_path(); cr.move_to(-4, 0); cr.curve_to(-10, -80, 6, -160, 12, -210); cr.line_to(20, -208); cr.curve_to(14, -160, 4, -80, 6, 0); cr.close_path()
+        cr.set_source_rgba(0.05, 0.05, 0.10, a); cr.fill()
+        for j in range(5):
+            ang = -math.pi / 2 + (j - 2) * 0.7
+            cr.new_path(); cr.move_to(16, -210); cr.line_to(16 + math.cos(ang) * 90, -210 + math.sin(ang) * 90 + 50); cr.set_line_width(12); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+        cr.restore()
+    cr.restore()
+    cr.rectangle(-250, -310, 500, 480); cr.set_source_rgba(1, 0.85, 0.6, 0.12 * a); cr.fill()  # faded film
+    text(cr, "2021", 0, 270, 64, (0.15, 0.15, 0.25), FONT2, stroke=0, alpha=a)
+    rrect(cr, -80, -360, 160, 44, 4); cr.set_source_rgba(0.95, 0.90, 0.60, 0.8 * a); cr.fill()  # tape
+    cr.restore()
+
+def m_clones(cr, t, k, a=1.0):
+    """Identical pedestrians in a row; one flickers through a wall (original drawing)."""
+    base = 1380
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.06, 0.06, 0.10, a); cr.fill()
+    cr.rectangle(800, base - 330, 70, 330); cr.set_source_rgba(0.35, 0.38, 0.45, a); cr.fill()
+    for i in range(5):
+        x = 140 + i * 165 + (t * 30 % 40 if i == 4 else 0)
+        al = a * (0.35 + 0.35 * (math.sin(t * 9) > 0)) if i == 4 else a
+        bob = math.sin(t * 6) * 6
+        cr.new_path(); cr.arc(x, base - 250 + bob, 34, 0, 2 * math.pi); cr.set_source_rgba(*TEAL, al); cr.fill()
+        rrect(cr, x - 44, base - 205 + bob, 88, 130, 30); cr.fill()
+        cr.rectangle(x - 34, base - 90 + bob, 26, 90 - bob); cr.fill(); cr.rectangle(x + 8, base - 90 + bob, 26, 90 - bob); cr.fill()
+
 MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "tentacles": m_tentacles, "kraken": m_kraken,
           "stars": m_stars, "car": m_car, "money": m_money, "phone": m_phone, "trophy": m_trophy,
           "crab": m_crab, "crab_drop": m_crab_drop, "station": m_station, "terminal": m_terminal,
           "cat": m_cat, "cat_vanish": m_cat_vanish, "cat_small": m_cat_small, "graves": m_graves, "candles": m_candles,
           "magazine": m_magazine, "book": m_book, "radio": m_radio, "waveform": m_waveform, "signs": m_signs,
-          "lighthouse": m_lighthouse, "ruins": m_ruins, "door": m_door}
+          "lighthouse": m_lighthouse, "ruins": m_ruins, "door": m_door,
+          "board": m_board, "house": m_house, "ufo_photo": m_ufo_photo, "clones": m_clones}
 
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
