@@ -10,4 +10,4 @@
 | 2026-12-25 | Self-aware NPC: Belville house (just north of Vice City) garage conspiracy board "It's a simulation", J+L notes, Number 6; same house in a 2021 San Andreas DE UFO photo | specs/2026-12-25-self-aware-npc.json | https://www.youtube.com/watch?v=_qa120uO0X8 | - |
 
 ## Ready, waiting for approval
-(none)
+- 2026-12-28: Vice City portal easter egg (Badger radio tower in Key Lento, 12 substations spelling LIFEISPASSINGMEBY, Reactor 2 at Turtle Head 7 PM-6 AM, PS2-era Malibu Club, Kent Paul, Tommy's shirt + motorbike) - specs/2026-12-28-vice-city-portal.json

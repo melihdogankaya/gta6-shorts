@@ -786,6 +786,213 @@ MOTIFS = {"skeleton": m_skeleton, "diver": m_diver, "shipwreck": m_shipwreck, "t
           "lighthouse": m_lighthouse, "ruins": m_ruins, "door": m_door,
           "board": m_board, "house": m_house, "ufo_photo": m_ufo_photo, "clones": m_clones}
 
+# ---- Vice City portal Short (2026-12-28): tower, powerlines, clock, reactor, portal, club, loot ----
+def lattice(cr, x, top, base, hw_top, hw_base, a, c=TEAL, lw=5, rungs=8):
+    cr.set_source_rgba(*c, a); cr.set_line_width(lw)
+    cr.new_path(); cr.move_to(x - hw_base, base); cr.line_to(x - hw_top, top); cr.move_to(x + hw_base, base); cr.line_to(x + hw_top, top); cr.stroke()
+    for j in range(rungs):
+        y0 = base - (base - top) * j / rungs; y1 = base - (base - top) * (j + 1) / rungs
+        w0 = hw_base + (hw_top - hw_base) * j / rungs; w1 = hw_base + (hw_top - hw_base) * (j + 1) / rungs
+        cr.new_path(); cr.move_to(x - w0, y0); cr.line_to(x + w1, y1); cr.move_to(x + w0, y0); cr.line_to(x - w1, y1); cr.move_to(x - w1, y1); cr.line_to(x + w1, y1)
+        cr.set_line_width(lw * 0.6); cr.stroke()
+
+def m_tower(cr, t, k, a=1.0):
+    """Lattice radio tower with a lit control room and an old TV flashing on (original drawing)."""
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.03, 0.05, 0.08, a); cr.fill()
+    lattice(cr, 540, 850, base, 70, 190, 0.9 * a, rungs=7)
+    lattice(cr, 540, 650, 790, 8, 30, 0.9 * a, rungs=4)
+    on = 0.5 + 0.5 * math.sin(t * 5)
+    cr.new_path(); cr.arc(540, 646, 14, 0, 2 * math.pi); cr.set_source_rgba(*PINK, (0.3 + 0.7 * on) * a); cr.fill()
+    rrect(cr, 400, 780, 280, 110, 10); cr.set_source_rgba(0.05, 0.09, 0.14, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(5); cr.stroke()
+    tv = ease((k - 0.35) * 4); flick = 0.75 + 0.25 * math.sin(t * 23)
+    rrect(cr, 430, 802, 110, 70, 8); cr.set_source_rgba(0.15, 0.15, 0.18, a); cr.fill()
+    rrect(cr, 440, 810, 90, 54, 6); cr.set_source_rgba(1.0 * tv + 0.1, 0.31 * tv + 0.1, 0.6 * tv + 0.12, a * (0.5 + 0.5 * flick * tv)); cr.fill()
+    if tv > 0.2:  # neon palm on the TV
+        cr.set_source_rgba(1, 1, 1, tv * a); cr.set_line_width(3); cr.new_path(); cr.move_to(485, 858); cr.line_to(488, 825); cr.stroke()
+        for d in (-1, 1):
+            cr.new_path(); cr.move_to(488, 825); cr.curve_to(488 + d * 10, 816, 488 + d * 22, 820, 488 + d * 26, 832); cr.stroke()
+    lv = ease(k * 4)  # lever flips
+    cr.rectangle(600, 810, 40, 60); cr.set_source_rgba(0.2, 0.25, 0.3, a); cr.fill()
+    cr.new_path(); cr.move_to(620, 840); cr.line_to(620 + 22 * math.sin(-0.8 + 1.6 * lv), 840 - 26 * math.cos(-0.8 + 1.6 * lv))
+    cr.set_source_rgba(*ORANGE, a); cr.set_line_width(7); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    for i in range(3):  # signal rings
+        r = ((t * 120 + i * 90) % 270) + 20
+        cr.new_path(); cr.arc(540, 646, r, -math.pi * 0.85, -math.pi * 0.15); cr.set_source_rgba(*TEAL, a * 0.6 * (1 - r / 290)); cr.set_line_width(4); cr.stroke()
+
+SUB_LETTERS = ["L", "iF", "Ei", "S", "P", "A", "Ss", "iN", "G", "ME", "B", "Y"]
+def pylon(cr, x, base, s, a):
+    cr.save(); cr.translate(x, base); cr.scale(s, s)
+    lattice(cr, 0, -520, 0, 18, 70, a, c=(0.55, 0.65, 0.75), lw=6, rungs=6)
+    cr.set_source_rgba(0.55, 0.65, 0.75, a); cr.set_line_width(7)
+    for y, w in ((-440, 130), (-360, 100)):
+        cr.new_path(); cr.move_to(-w, y); cr.line_to(w, y); cr.stroke()
+    cr.restore()
+
+def m_powerlines(cr, t, k, a=1.0):
+    """Pylons with energy racing along the wires and 12 substations lighting up their letters."""
+    pyl = [(120, 1160, 0.95), (420, 1060, 0.7), (660, 990, 0.52), (850, 940, 0.4), (1000, 905, 0.31)]
+    tips = []
+    for x, b, s in pyl:
+        pylon(cr, x, b, s, a); tips.append([(x + dx * s, b - 440 * s) for dx in (-130, 130)] + [(x + dx * s, b - 360 * s) for dx in (-100, 100)])
+    for wi in range(4):
+        for i in range(len(pyl) - 1):
+            (x0, y0), (x1, y1) = tips[i][wi], tips[i + 1][wi]; sag = 40 * pyl[i][2]
+            cr.new_path(); cr.move_to(x0, y0); cr.curve_to(x0 + (x1 - x0) / 3, y0 + sag, x0 + 2 * (x1 - x0) / 3, y1 + sag, x1, y1)
+            cr.set_source_rgba(0.6, 0.7, 0.8, 0.7 * a); cr.set_line_width(2.5); cr.stroke()
+            u = (t * 0.9 + wi * 0.25 + i * 0.13) % 1.0
+            px = (1-u)**3*x0 + 3*(1-u)**2*u*(x0+(x1-x0)/3) + 3*(1-u)*u*u*(x0+2*(x1-x0)/3) + u**3*x1
+            py = (1-u)**3*y0 + 3*(1-u)**2*u*(y0+sag) + 3*(1-u)*u*u*(y1+sag) + u**3*y1
+            g = cairo.RadialGradient(px, py, 1, px, py, 22); g.add_color_stop_rgba(0, *TEAL, a); g.add_color_stop_rgba(1, *TEAL, 0)
+            cr.set_source(g); cr.new_path(); cr.arc(px, py, 22, 0, 2 * math.pi); cr.fill()
+    lit = int(ease(k * 1.15) * 12 + 0.001)
+    for i, L in enumerate(SUB_LETTERS):
+        x = 52 + i * 83; y = 1200
+        rrect(cr, x, y, 76, 92, 8); cr.set_source_rgba(0.06, 0.10, 0.16, 0.95 * a); cr.fill_preserve()
+        on = i < lit
+        cr.set_source_rgba(*(TEAL if on else (0.3, 0.38, 0.45)), a); cr.set_line_width(3); cr.stroke()
+        if on:
+            text(cr, L, x + 38, y + 60, 40, (0.45, 0.75, 1.0), stroke=0, alpha=a, maxw=66)
+        text(cr, str(i + 1), x + 38, y - 12, 22, (0.7, 0.8, 0.9), FONT2, stroke=0, alpha=0.8 * a)
+
+def m_clock(cr, t, k, a=1.0, cx=540, cy=1110, r=200):
+    """Retro clock whose hands spin fast (the old clock-speed cheat)."""
+    cr.new_path(); cr.arc(cx, cy, r + 26, 0, 2 * math.pi); cr.set_source_rgba(*PINK, a); cr.fill()
+    cr.new_path(); cr.arc(cx, cy, r, 0, 2 * math.pi); cr.set_source_rgba(0.95, 0.93, 0.88, a); cr.fill()
+    for i in range(12):
+        ang = i * math.pi / 6; L = 30 if i % 3 == 0 else 16
+        cr.new_path(); cr.move_to(cx + math.cos(ang) * (r - 14), cy + math.sin(ang) * (r - 14)); cr.line_to(cx + math.cos(ang) * (r - 14 - L), cy + math.sin(ang) * (r - 14 - L))
+        cr.set_source_rgba(*INK, a); cr.set_line_width(8 if i % 3 == 0 else 4); cr.stroke()
+    m = t * 9.0; h = m / 12
+    for ang, L, lw, c in ((h, r * 0.5, 14, INK), (m, r * 0.78, 9, INK)):
+        cr.new_path(); cr.move_to(cx, cy); cr.line_to(cx + math.sin(ang) * L, cy - math.cos(ang) * L); cr.set_source_rgba(*c, a); cr.set_line_width(lw); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    for j in range(1, 6):  # motion blur trail on minute hand
+        ang = m - j * 0.12
+        cr.new_path(); cr.move_to(cx, cy); cr.line_to(cx + math.sin(ang) * r * 0.78, cy - math.cos(ang) * r * 0.78); cr.set_source_rgba(*INK, a * 0.25 / j); cr.set_line_width(9); cr.stroke()
+    cr.new_path(); cr.arc(cx, cy, 16, 0, 2 * math.pi); cr.set_source_rgba(*ORANGE, a); cr.fill()
+    for i in range(3):  # speed arcs
+        rr = r + 60 + i * 30; st = -t * 4 + i
+        cr.new_path(); cr.arc(cx, cy, rr, st, st + 1.2); cr.set_source_rgba(*TEAL, a * (0.6 - i * 0.15)); cr.set_line_width(6); cr.stroke()
+
+def m_reactor(cr, t, k, a=1.0):
+    """Night power station: cooling tower and a reactor block marked 2 with a glowing door."""
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.03, 0.04, 0.06, a); cr.fill()
+    cr.new_path(); cr.move_to(90, base); cr.curve_to(170, base - 220, 170, base - 380, 130, base - 560); cr.line_to(400, base - 560); cr.curve_to(360, base - 380, 360, base - 220, 440, base); cr.close_path()
+    cr.set_source_rgba(0.16, 0.19, 0.24, a); cr.fill()
+    for i in range(5):  # steam
+        yy = base - 600 - ((t * 40 + i * 70) % 350); rr = 60 + ((t * 40 + i * 70) % 350) * 0.25
+        cr.new_path(); cr.arc(265 + math.sin(t + i) * 30, yy, rr, 0, 2 * math.pi); cr.set_source_rgba(0.7, 0.75, 0.8, 0.10 * a); cr.fill()
+    bx, bw, bh = 500, 480, 380
+    cr.rectangle(bx, base - bh, bw, bh); cr.set_source_rgba(0.12, 0.14, 0.18, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.6 * a); cr.set_line_width(4); cr.stroke()
+    text(cr, "2", bx + 120, base - 210, 170, ORANGE, stroke=0, alpha=a)
+    pr = 0.5 + 0.5 * math.sin(t * 4); op = ease(k * 2)
+    dx, dw, dh = bx + 270, 150, 240
+    g = cairo.RadialGradient(dx + dw / 2, base - dh / 2, 10, dx + dw / 2, base - dh / 2, 260)
+    g.add_color_stop_rgba(0, *TEAL, (0.4 + 0.4 * pr) * op * a); g.add_color_stop_rgba(1, *TEAL, 0)
+    cr.set_source(g); cr.rectangle(dx - 200, base - dh - 200, dw + 400, dh + 200); cr.fill()
+    cr.rectangle(dx, base - dh, dw, dh); cr.set_source_rgba(0.1 + 0.8 * op, 0.3 + 0.65 * op, 0.35 + 0.6 * op, a); cr.fill()
+    for i in range(6):  # hazard stripes
+        cr.new_path(); cr.move_to(bx + i * 80, base - bh); cr.line_to(bx + i * 80 + 40, base - bh); cr.line_to(bx + i * 80 + 20, base - bh + 30); cr.line_to(bx + i * 80 - 20, base - bh + 30); cr.close_path()
+        cr.set_source_rgba(*ORANGE, 0.8 * a); cr.fill()
+
+def m_portal(cr, t, k, a=1.0, cx=540, cy=1075):
+    """Swirling portal with a blocky retro neon skyline inside (original drawing)."""
+    R = 295 * (0.4 + 0.6 * ease(k * 2.5 + 0.3))
+    cr.save(); cr.translate(cx, cy); cr.scale(1, 1.15)
+    cr.new_path(); cr.arc(0, 0, R, 0, 2 * math.pi); cr.save(); cr.clip()
+    g = cairo.LinearGradient(0, -R, 0, R); g.add_color_stop_rgba(0, 0.35, 0.10, 0.45, a); g.add_color_stop_rgba(0.6, 1.0, 0.45, 0.55, a); g.add_color_stop_rgba(1, 0.15, 0.05, 0.2, a)
+    cr.set_source(g); cr.paint()
+    cr.new_path(); cr.arc(0, 40, 110, math.pi, 2 * math.pi); cr.close_path(); cr.set_source_rgba(1, 0.85, 0.45, a); cr.fill()
+    for i, (x, w, h) in enumerate(((-300, 90, 180), (-210, 70, 260), (-140, 110, 150), (-30, 60, 300), (30, 90, 200), (120, 70, 240), (190, 120, 170))):
+        cr.rectangle(x, 60 - h, w, h + 400); cr.set_source_rgba(0.12, 0.04, 0.16, a); cr.fill()
+        cr.rectangle(x, 60 - h, w, 8); cr.set_source_rgba(*(TEAL if i % 2 else PINK), a); cr.fill()
+    for j in range(0, 9):  # retro grid floor
+        cr.new_path(); cr.move_to(-R, 60 + j * j * 6); cr.line_to(R, 60 + j * j * 6); cr.set_source_rgba(*TEAL, 0.6 * a); cr.set_line_width(2); cr.stroke()
+    for j in range(-8, 9):
+        cr.new_path(); cr.move_to(j * 20, 60); cr.line_to(j * 90, 560); cr.stroke()
+    cr.restore()
+    for i in range(3):  # spinning rings
+        cr.save(); cr.rotate(t * (1.2 + i * 0.5) * (1 if i % 2 else -1))
+        cr.new_path(); cr.arc(0, 0, R + 8 + i * 18, 0, math.pi * 1.4); cr.set_source_rgba(*(TEAL, PINK, ORANGE)[i], 0.85 * a); cr.set_line_width(10 - i * 2); cr.stroke()
+        cr.restore()
+    random.seed(11)
+    for i in range(40):  # sparks spiraling in
+        ph = random.uniform(0, 6.28); sp = random.uniform(0.3, 0.7); u = (t * sp + random.random()) % 1.0
+        rr = R + 120 * (1 - u); ang = ph + u * 3
+        cr.new_path(); cr.arc(math.cos(ang) * rr, math.sin(ang) * rr, 5 * (1 - u) + 2, 0, 2 * math.pi); cr.set_source_rgba(*(TEAL if i % 2 else PINK), a * u); cr.fill()
+    cr.restore()
+
+def low_palm(cr, x, base, s, a, c=(0.10, 0.55, 0.40)):
+    cr.save(); cr.translate(x, base); cr.scale(s, s)
+    cr.new_path(); cr.move_to(-14, 0); cr.line_to(-4, -380); cr.line_to(14, -380); cr.line_to(16, 0); cr.close_path(); cr.set_source_rgba(0.45, 0.30, 0.20, a); cr.fill()
+    for j in range(6):
+        ang = -math.pi / 2 + (j - 2.5) * 0.62
+        ex, ey = 5 + math.cos(ang) * 190, -380 + math.sin(ang) * 190 + 90
+        cr.new_path(); cr.move_to(5, -380); cr.line_to(5 + math.cos(ang - 0.25) * 90, -380 + math.sin(ang - 0.25) * 90); cr.line_to(ex, ey); cr.close_path()
+        cr.set_source_rgba(*c, a); cr.fill()
+    cr.restore()
+
+def m_club(cr, t, k, a=1.0):
+    """Chunky low-poly retro nightclub front with a neon sign (generic, not any real logo)."""
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.08, 0.06, 0.12, a); cr.fill()
+    bx, bw, bh = 220, 640, 480
+    cr.rectangle(bx, base - bh, bw, bh); cr.set_source_rgba(0.85, 0.80, 0.70, a); cr.fill()
+    cr.rectangle(bx - 30, base - bh - 40, bw + 60, 40); cr.set_source_rgba(0.75, 0.68, 0.58, a); cr.fill()
+    fl = 1.0 if math.sin(t * 7) > -0.85 else 0.35
+    rrect(cr, bx + 120, base - bh + 30, 400, 110, 20); cr.set_source_rgba(0.1, 0.05, 0.15, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, a * fl); cr.set_line_width(6); cr.stroke()
+    text(cr, "CLUB", 540, base - bh + 115, 84, PINK, stroke=0, alpha=a * fl)
+    for i, wx in enumerate((bx + 60, bx + 250, bx + 440)):  # upstairs windows
+        lit = 0.9 if i != 1 else 0.6 + 0.4 * math.sin(t * 3)
+        cr.rectangle(wx, base - bh + 180, 140, 90); cr.set_source_rgba(1, 0.75, 0.4, lit * a); cr.fill()
+    cr.new_path(); cr.arc(bx + 320, base - bh + 220, 18, 0, 2 * math.pi); cr.rectangle(bx + 300, base - bh + 238, 40, 32); cr.set_source_rgba(0.1, 0.05, 0.1, a); cr.fill()
+    cr.rectangle(bx + 250, base - 170, 140, 170); cr.set_source_rgba(0.05, 0.03, 0.08, a); cr.fill()
+    g = cairo.LinearGradient(0, base - 170, 0, base); g.add_color_stop_rgba(0, *TEAL, 0.2 * a); g.add_color_stop_rgba(1, *PINK, 0.6 * a)
+    cr.rectangle(bx + 250, base - 170, 140, 170); cr.set_source(g); cr.fill()
+    cr.new_path(); cr.move_to(bx, base - 200); cr.line_to(bx + bw, base - 200); cr.set_source_rgba(*TEAL, a); cr.set_line_width(8); cr.stroke()
+    low_palm(cr, 120, base, 1.0, a); low_palm(cr, 960, base, 1.1, a, (0.12, 0.60, 0.50))
+
+def m_loot(cr, t, k, a=1.0):
+    """Hawaiian palm-print shirt and a chopper motorbike (generic drawings)."""
+    s1 = back(k * 3); s2 = back((k - 0.3) * 3)
+    if s1 > 0:
+        cr.save(); cr.translate(300, 1080); cr.scale(s1, s1); cr.rotate(-0.06)
+        cr.new_path(); cr.move_to(-70, -170); cr.line_to(-200, -120); cr.line_to(-250, -10); cr.line_to(-170, 20); cr.line_to(-140, -40); cr.line_to(-140, 190)
+        cr.line_to(140, 190); cr.line_to(140, -40); cr.line_to(170, 20); cr.line_to(250, -10); cr.line_to(200, -120); cr.line_to(70, -170); cr.line_to(0, -110); cr.close_path()
+        cr.set_source_rgba(0.35, 0.72, 0.92, a); cr.fill_preserve(); cr.save(); cr.clip()
+        random.seed(4)
+        for i in range(14):
+            x, y = random.uniform(-230, 230), random.uniform(-160, 190); r = random.uniform(0, 6.28)
+            cr.save(); cr.translate(x, y); cr.rotate(r)
+            for d in (-1, 1):
+                cr.new_path(); cr.move_to(0, 0); cr.curve_to(d * 15, -20, d * 40, -20, d * 55, 5); cr.curve_to(d * 35, -5, d * 15, -2, 0, 0); cr.set_source_rgba(0.05, 0.45, 0.42, a); cr.fill()
+            cr.restore()
+            if i % 3 == 0:
+                cr.new_path(); cr.arc(x + 20, y + 20, 11, 0, 2 * math.pi); cr.set_source_rgba(*PINK, a); cr.fill()
+        cr.restore()
+        cr.set_source_rgba(1, 1, 1, 0.8 * a); cr.set_line_width(5); cr.stroke()
+        cr.new_path(); cr.move_to(0, -110); cr.line_to(0, 190); cr.set_source_rgba(1, 1, 1, 0.7 * a); cr.set_line_width(4); cr.stroke()
+        for y in (-40, 40, 120):
+            cr.new_path(); cr.arc(14, y, 6, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, a); cr.fill()
+        cr.restore()
+    if s2 > 0:
+        cr.save(); cr.translate(780, 1140); cr.scale(s2 * 0.95, s2 * 0.95)
+        for wx, rr in ((-150, 70), (170, 80)):
+            cr.new_path(); cr.arc(wx, 60, rr, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+            cr.new_path(); cr.arc(wx, 60, rr - 18, 0, 2 * math.pi); cr.set_source_rgba(0.75, 0.78, 0.82, a); cr.set_line_width(6); cr.stroke()
+        cr.set_source_rgba(0.75, 0.78, 0.82, a); cr.set_line_width(10); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.new_path(); cr.move_to(170, 60); cr.line_to(80, -150); cr.line_to(50, -175); cr.stroke()
+        cr.new_path(); cr.move_to(-150, 60); cr.line_to(-40, 30); cr.line_to(90, 0); cr.stroke()
+        cr.new_path(); cr.move_to(-20, -70); cr.curve_to(10, -120, 80, -115, 95, -70); cr.line_to(-20, -55); cr.close_path(); cr.set_source_rgba(0.08, 0.08, 0.1, a); cr.fill()
+        star_path(cr, 40, -85, 18); cr.set_source_rgba(1, 1, 1, a); cr.fill()
+        cr.new_path(); cr.move_to(-130, -40); cr.curve_to(-90, -70, -50, -60, -30, -45); cr.line_to(-60, -20); cr.line_to(-130, -25); cr.close_path(); cr.set_source_rgba(0.35, 0.2, 0.12, a); cr.fill()
+        cr.rectangle(-60, -30, 90, 60); cr.set_source_rgba(0.5, 0.52, 0.56, a); cr.fill()
+        cr.new_path(); cr.move_to(-40, 30); cr.line_to(-200, 20); cr.set_source_rgba(0.75, 0.78, 0.82, a); cr.set_line_width(12); cr.stroke()
+        cr.restore()
+
+MOTIFS.update({"tower": m_tower, "powerlines": m_powerlines, "clock": m_clock, "reactor": m_reactor, "portal": m_portal, "club": m_club, "loot": m_loot})
+
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
     text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)

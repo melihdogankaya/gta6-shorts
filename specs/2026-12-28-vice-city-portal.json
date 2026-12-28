@@ -1,0 +1,176 @@
+{
+  "slug": "2026-12-28-vice-city-portal",
+  "theme": "city",
+  "voice": "am_michael",
+  "highlight": [
+    "portal",
+    "original",
+    "vice",
+    "city",
+    "badger",
+    "radio",
+    "tower",
+    "key",
+    "lento",
+    "malibu",
+    "club",
+    "power",
+    "lines",
+    "substations",
+    "order",
+    "life",
+    "passing",
+    "me",
+    "by",
+    "cheat",
+    "clock",
+    "wrong",
+    "fast",
+    "travel",
+    "resets",
+    "reactor",
+    "turtle",
+    "head",
+    "ps2-era",
+    "kent",
+    "paul",
+    "upstairs",
+    "tommy",
+    "vercetti",
+    "hawaiian",
+    "shirt",
+    "motorbike",
+    "memeio",
+    "night"
+  ],
+  "scenes": [
+    {
+      "text": "GTA 6 hides a working portal back to the original Vice City.",
+      "type": "hook",
+      "title": "GTA 6",
+      "subtitle": "PORTAL TO OLD VICE CITY",
+      "pill": "IT'S REAL",
+      "motif": "portal",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "Start at the Badger radio tower in Key Lento, where an old TV flashes the Malibu Club.",
+      "type": "bigtext",
+      "big": "KEY LENTO",
+      "small": "BADGER RADIO TOWER",
+      "size": 150,
+      "color": "teal",
+      "motif": "tower",
+      "theme": "night"
+    },
+    {
+      "text": "Then follow the power lines to twelve substations, in order.",
+      "type": "counter",
+      "from": 0,
+      "to": 12,
+      "label": "SUBSTATIONS, IN ORDER",
+      "motif": "powerlines",
+      "theme": "night"
+    },
+    {
+      "text": "Their letters spell Life is passing me by, the Vice City cheat that sped up the clock.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "LIFE IS",
+          "color": "white"
+        },
+        {
+          "text": "PASSING",
+          "color": "teal"
+        },
+        {
+          "text": "ME BY",
+          "color": "pink"
+        }
+      ],
+      "size": 110,
+      "motif": "clock",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "One wrong button or one fast travel, and it all resets.",
+      "type": "checklist",
+      "items": [
+        [
+          "Wrong button = reset",
+          false
+        ],
+        [
+          "Fast travel = reset",
+          false
+        ],
+        [
+          "Out of order = reset",
+          false
+        ]
+      ],
+      "motif": "powerlines",
+      "motif_alpha": 0.35,
+      "theme": "night"
+    },
+    {
+      "text": "Finish, and a text sends you to Reactor 2 at Turtle Head power station, only from 7 PM to 6 AM.",
+      "type": "bigtext",
+      "big": "REACTOR 2",
+      "small": "7 PM - 6 AM ONLY",
+      "size": 170,
+      "color": "orange",
+      "motif": "reactor",
+      "theme": "night",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "Inside: a PS2-era Malibu Club, with Kent Paul upstairs.",
+      "type": "pill",
+      "pill": "PS2-ERA VICE CITY",
+      "color": "pink",
+      "y": 470,
+      "motif": "club",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "You leave with Tommy Vercetti's Hawaiian shirt and his motorbike.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "TOMMY'S SHIRT",
+          "color": "teal"
+        },
+        {
+          "text": "+ HIS MOTORBIKE",
+          "color": "orange"
+        }
+      ],
+      "size": 96,
+      "motif": "loot",
+      "theme": "sunset",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "Memeio spent three days chasing power lines to crack it.",
+      "type": "bigtext",
+      "big": "3 DAYS",
+      "small": "TO CRACK IT",
+      "size": 200,
+      "color": "teal",
+      "motif": "powerlines",
+      "motif_alpha": 0.6,
+      "theme": "night"
+    },
+    {
+      "text": "But why Reactor 2, and why only at night? Follow for the next secret.",
+      "type": "cta",
+      "big": "WHY REACTOR 2?",
+      "button": "FOLLOW",
+      "motif": "portal",
+      "motif_alpha": 0.45,
+      "dark": true
+    }
+  ]
+}
