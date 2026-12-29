@@ -9,6 +9,7 @@
 | 2026-12-23 | Hidden radio voice (Rhythm of the Night, CircoLoco Records Radio, 1:48) leads to sunken "Atlantis" ruins in Leonida Bay south of the Mariana County coast; entrance still sealed | specs/2026-12-23-radio-atlantis.json | https://www.youtube.com/watch?v=VL_w6Qvpas4 | - |
 | 2026-12-25 | Self-aware NPC: Belville house (just north of Vice City) garage conspiracy board "It's a simulation", J+L notes, Number 6; same house in a 2021 San Andreas DE UFO photo | specs/2026-12-25-self-aware-npc.json | https://www.youtube.com/watch?v=_qa120uO0X8 | - |
 | 2026-12-28 | Vice City portal: Badger radio tower (Key Lento), 12 substations spelling LIFEISPASSINGMEBY (old VC clock cheat), Reactor 2 at Turtle Head 7 PM-6 AM, PS2-era Malibu Club with Kent Paul, Tommy's shirt + motorbike | specs/2026-12-28-vice-city-portal.json | https://www.youtube.com/watch?v=-c0G28gmTL4 | - |
+| 2026-12-29 | Skunk Ape questline: Have You Seen Skunk Ape? flyer (Rusty Anchor), Kirk, 3 tree effigies, helicopter tranq hunt over Cottonmouth Lake, shack, frog then fly, Mr. Mangrove is Harry Sherrick (vanished 10 years ago), tattoo QR code to his bank account, shoot ape up to $10,000 or shoot Kirk | specs/2026-12-29-skunk-ape.json | https://www.youtube.com/watch?v=7qmnDhx7RNg | - |
 
 ## Ready, waiting for approval
-- 2026-12-29 Skunk Ape / Mr. Mangrove is Harry Sherrick (specs/2026-12-29-skunk-ape.json, videos/2026-12-29-skunk-ape.mp4). APPROVED by the owner on 2026-12-29, but the YouTube upload failed 4 times with Zapier 429 (Too Many Requests), last at 17:15 UTC; not on the channel yet. Next run: upload this first (title "GTA 6's Bigfoot Is Really a Man Who Vanished #shorts"), then log it.
+(none)
