@@ -11,4 +11,4 @@
 | 2026-12-28 | Vice City portal: Badger radio tower (Key Lento), 12 substations spelling LIFEISPASSINGMEBY (old VC clock cheat), Reactor 2 at Turtle Head 7 PM-6 AM, PS2-era Malibu Club with Kent Paul, Tommy's shirt + motorbike | specs/2026-12-28-vice-city-portal.json | https://www.youtube.com/watch?v=-c0G28gmTL4 | - |
 
 ## Ready, waiting for approval
-(none)
+- 2026-12-29 Skunk Ape / Mr. Mangrove is Harry Sherrick (specs/2026-12-29-skunk-ape.json, videos/2026-12-29-skunk-ape.mp4). APPROVED by the owner on 2026-12-29, but the YouTube upload failed 3 times with Zapier 429 (Too Many Requests); not on the channel yet. Next run: upload this first (title "GTA 6's Bigfoot Is Really a Man Who Vanished #shorts"), then log it.
