@@ -993,6 +993,269 @@ def m_loot(cr, t, k, a=1.0):
 
 MOTIFS.update({"tower": m_tower, "powerlines": m_powerlines, "clock": m_clock, "reactor": m_reactor, "portal": m_portal, "club": m_club, "loot": m_loot})
 
+# ---- swamp cryptid set (original drawings) ----
+FUR = (0.20, 0.13, 0.09); FUR_HI = (0.36, 0.24, 0.15)
+
+def ape(cr, t, a, cx, cy, s, step=True, eyes=True):
+    """Generic hunched swamp cryptid silhouette (feet at cy), shaggy outline, glowing eyes."""
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    sw = math.sin(t * 3) * 10 if step else 0
+    cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    for lw, c, al in ((34, TEAL, 0.35), (22, FUR, 1.0)):
+        cr.set_line_width(lw); cr.set_source_rgba(*c, al * a)
+        cr.new_path(); cr.move_to(-40, -260); cr.line_to(-70 + sw, -120); cr.line_to(-80 - sw, 0); cr.stroke()   # legs
+        cr.new_path(); cr.move_to(40, -260); cr.line_to(70 - sw, -120); cr.line_to(80 + sw, 0); cr.stroke()
+    random.seed(7)
+    pts = []
+    for i in range(46):  # shaggy torso+head outline
+        ang = math.pi / 2 + i / 46 * 2 * math.pi
+        rx, ry = 150, 230
+        r = 1 + (0.10 if i % 2 else -0.02) + random.uniform(-0.03, 0.03)
+        pts.append((math.cos(ang) * rx * r, -420 + math.sin(ang) * ry * r))
+    cr.new_path(); cr.move_to(*pts[0])
+    for p in pts[1:]: cr.line_to(*p)
+    cr.close_path()
+    cr.new_sub_path(); cr.arc(0, -650, 88, 0, 2 * math.pi)
+    cr.set_source_rgba(*TEAL, 0.45 * a); cr.set_line_width(14); cr.stroke_preserve()
+    cr.set_source_rgba(*FUR, a); cr.fill()
+    for sg in (-1, 1):  # long arms
+        ph = math.sin(t * 3 + (0 if sg > 0 else math.pi)) * 0.12
+        cr.save(); cr.translate(sg * 140, -560); cr.rotate(sg * (0.12 + ph))
+        cr.new_path(); cr.move_to(-30, 0); cr.curve_to(-50, 150, -40, 300, -20, 380); cr.line_to(30, 380); cr.curve_to(40, 300, 45, 150, 30, 0); cr.close_path()
+        cr.set_source_rgba(*FUR_HI, a); cr.fill()
+        cr.restore()
+    for i in range(18):  # fur strokes
+        x = random.uniform(-110, 110); y = random.uniform(-600, -230)
+        cr.new_path(); cr.move_to(x, y); cr.line_to(x + random.uniform(-12, 12), y + 40); cr.set_source_rgba(*FUR_HI, 0.8 * a); cr.set_line_width(5); cr.stroke()
+    cr.new_path(); cr.save(); cr.translate(0, -630); cr.scale(1, 0.85); cr.arc(0, 0, 62, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0.42, 0.30, 0.22, a); cr.fill()  # face
+    cr.new_path(); cr.move_to(-30, -598); cr.curve_to(-10, -588, 10, -588, 30, -598); cr.set_source_rgba(0.08, 0.05, 0.03, a); cr.set_line_width(6); cr.stroke()  # mouth
+    cr.new_path(); cr.move_to(-70, -680); cr.curve_to(-30, -700, 30, -700, 70, -680); cr.set_source_rgba(0.08, 0.05, 0.03, a); cr.set_line_width(22); cr.stroke()  # brow
+    if eyes:
+        blink = 0.12 if (t % 3.6) < 0.12 else 1.0
+        for sg in (-1, 1):
+            cr.save(); cr.translate(sg * 34, -655); cr.scale(1, blink)
+            g = cairo.RadialGradient(0, 0, 2, 0, 0, 46); g.add_color_stop_rgba(0, 1, 0.55, 0.2, 0.7 * a); g.add_color_stop_rgba(1, 1, 0.55, 0.2, 0)
+            cr.set_source(g); cr.new_path(); cr.arc(0, 0, 46, 0, 2 * math.pi); cr.fill()
+            cr.new_path(); cr.arc(0, 0, 11, 0, 2 * math.pi); cr.set_source_rgba(1, 0.8, 0.35, a); cr.fill()
+            cr.restore()
+    cr.restore()
+
+def reeds(cr, t, a, base, skip=None):
+    for i in range(18):
+        x = 10 + i * 62 + (i % 3) * 10; hh = 110 + (i * 37) % 100; sw = math.sin(t * 1.5 + i) * 10
+        if skip and skip[0] < x < skip[1]: continue
+        cr.new_path(); cr.move_to(x, base + 10); cr.curve_to(x, base - hh / 2, x + sw, base - hh, x + sw * 1.5, base - hh)
+        cr.set_source_rgba(0.08, 0.30, 0.22, a); cr.set_line_width(8); cr.stroke()
+
+def swamp_water(cr, t, a, base):
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.03, 0.10, 0.09, 0.92 * a); cr.fill()
+    for i in range(7):
+        y = base + 25 + i * 45; x0 = (t * 30 + i * 140) % 300
+        cr.new_path(); cr.move_to(x0 + i * 60, y); cr.line_to(x0 + i * 60 + 200, y); cr.set_source_rgba(*TEAL, 0.16 * a); cr.set_line_width(3); cr.stroke()
+
+def m_ape(cr, t, k, a=1.0):
+    swamp_water(cr, t, a, 1380)
+    ape(cr, t, a, W / 2 + math.sin(t * 0.6) * 30, 1400, 0.82)
+    reeds(cr, t, a, 1385, skip=(380, 700))
+
+def m_flyer(cr, t, k, a=1.0):
+    """Cork notice board with a hand-made cryptid flyer and tear-off tabs."""
+    cr.save(); cr.translate(W / 2, 1060)
+    rrect(cr, -420, -330, 840, 640, 24); cr.set_source_rgba(0.55, 0.38, 0.22, a); cr.fill_preserve(); cr.set_source_rgba(0.32, 0.20, 0.10, a); cr.set_line_width(22); cr.stroke()
+    note(cr, -300, -250, 160, 120, -0.12, a, (0.55, 0.85, 0.95)); note(cr, 230, 170, 150, 110, 0.10, a, (1, 0.75, 0.85))
+    pin(cr, -230, -240, a); pin(cr, 300, 180, a)
+    kk = back(k * 3)
+    cr.save(); cr.rotate(-0.04 + 0.01 * math.sin(t * 2)); cr.scale(max(0.01, kk), max(0.01, kk))
+    cr.rectangle(-240, -290, 480, 590); cr.set_source_rgba(0.97, 0.95, 0.86, a); cr.fill()
+    text(cr, "HAVE YOU SEEN", 0, -215, 54, INK, stroke=0, alpha=a)
+    text(cr, "SKUNK APE?", 0, -150, 72, (0.75, 0.15, 0.20), stroke=0, alpha=a)
+    cr.save(); cr.rectangle(-200, -120, 400, 300); cr.clip()
+    cr.rectangle(-200, -120, 400, 300); cr.set_source_rgba(0.15, 0.22, 0.18, a); cr.fill()
+    ape(cr, t, a, 0, 200, 0.40, step=False)
+    cr.restore()
+    for i in range(7):  # tear-off phone tabs
+        x = -210 + i * 60
+        cr.rectangle(x, 205, 54, 85); cr.set_source_rgba(0.93, 0.90, 0.80, a); cr.fill()
+        cr.save(); cr.translate(x + 33, 280); cr.rotate(-math.pi / 2); text(cr, "CALL", 0, 0, 22, INK, stroke=0, alpha=a, anchor="l"); cr.restore()
+    cr.set_dash([8, 8]); cr.new_path(); cr.move_to(-215, 205); cr.line_to(215, 205); cr.set_source_rgba(*INK, 0.5 * a); cr.set_line_width(3); cr.stroke(); cr.set_dash([])
+    pin(cr, 0, -270, a)
+    cr.restore(); cr.restore()
+
+def effigy(cr, t, a, x, base, s, lit):
+    cr.save(); cr.translate(x, base); cr.scale(s, s)
+    cr.new_path(); cr.move_to(-30, 0); cr.line_to(-20, -420); cr.line_to(20, -420); cr.line_to(32, 0); cr.close_path(); cr.set_source_rgba(0.10, 0.07, 0.05, a); cr.fill()
+    for (y, l, d) in ((-380, 140, -1), (-300, 120, 1), (-200, 100, -1)):
+        cr.new_path(); cr.move_to(0, y); cr.line_to(d * l, y - 70); cr.set_source_rgba(0.10, 0.07, 0.05, a); cr.set_line_width(14); cr.stroke()
+    if lit > 0:
+        g = cairo.RadialGradient(0, -240, 10, 0, -240, 220); g.add_color_stop_rgba(0, *ORANGE, 0.5 * lit * a); g.add_color_stop_rgba(1, *ORANGE, 0)
+        cr.set_source(g); cr.new_path(); cr.arc(0, -240, 220, 0, 2 * math.pi); cr.fill()
+    c = tuple(0.55 * (1 - lit) + o * lit for o in ORANGE)
+    cr.set_source_rgba(*c, a); cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    # carved stick figure tied to the trunk
+    cr.new_path(); cr.arc(0, -330, 26, 0, 2 * math.pi); cr.stroke()
+    cr.new_path(); cr.move_to(0, -304); cr.line_to(0, -200); cr.move_to(-60, -280); cr.line_to(60, -280); cr.move_to(0, -200); cr.line_to(-45, -130); cr.move_to(0, -200); cr.line_to(45, -130); cr.stroke()
+    cr.new_path(); cr.move_to(-45, -270); cr.line_to(45, -210); cr.move_to(45, -270); cr.line_to(-45, -210); cr.set_source_rgba(0.75, 0.70, 0.55, a); cr.set_line_width(4); cr.stroke()  # twine
+    cr.restore()
+
+def m_effigy(cr, t, k, a=1.0):
+    base = 1390
+    swamp_water(cr, t, a, base)
+    for i, x in enumerate((220, 540, 860)):
+        lit = ease((k - 0.12 - i * 0.22) * 5)
+        effigy(cr, t, a, x, base, 1.0 if i == 1 else 0.85, lit)
+    reeds(cr, t, a * 0.9, base + 5, skip=(120, 960))
+
+def m_heli(cr, t, k, a=1.0):
+    """Helicopter with a sweeping spotlight over the swamp; dart streaks; cryptid in the beam."""
+    base = 1400
+    swamp_water(cr, t, a, base)
+    hx, hy = 400 + math.sin(t * 0.8) * 30, 900 + math.sin(t * 1.6) * 10
+    sweep = 560 + math.sin(t * 1.1) * 220
+    cr.new_path(); cr.move_to(hx + 40, hy + 60); cr.line_to(sweep - 170, base); cr.line_to(sweep + 170, base); cr.close_path()
+    g = cairo.LinearGradient(hx, hy, sweep, base); g.add_color_stop_rgba(0, 1, 0.95, 0.75, 0.45 * a); g.add_color_stop_rgba(1, 1, 0.95, 0.75, 0.08 * a)
+    cr.set_source(g); cr.fill()
+    cr.save(); cr.translate(sweep, base); cr.scale(1, 0.18); cr.new_path(); cr.arc(0, 0, 170, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(1, 0.95, 0.75, 0.3 * a); cr.fill()
+    ape(cr, t, a * 0.95, 760, base + 5, 0.42)
+    reeds(cr, t, a, base + 5, skip=(640, 880))
+    cr.save(); cr.translate(hx, hy)
+    cr.new_path(); cr.move_to(-150, 0); cr.curve_to(-150, -80, -60, -100, 20, -100); cr.curve_to(110, -100, 150, -40, 150, 20); cr.curve_to(150, 70, 80, 80, 0, 80); cr.curve_to(-90, 80, -150, 60, -150, 0); cr.close_path()
+    cr.set_source_rgba(0.10, 0.14, 0.18, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, 0.8 * a); cr.set_line_width(5); cr.stroke()
+    cr.new_path(); cr.move_to(40, -80); cr.curve_to(110, -80, 135, -30, 135, 10); cr.line_to(40, 10); cr.close_path(); cr.set_source_rgba(0.45, 0.75, 0.85, 0.7 * a); cr.fill()
+    cr.new_path(); cr.move_to(-140, -10); cr.line_to(-380, -40); cr.line_to(-380, -10); cr.line_to(-140, 30); cr.close_path(); cr.set_source_rgba(0.10, 0.14, 0.18, a); cr.fill()
+    cr.save(); cr.translate(-385, -30); cr.rotate(t * 25); cr.new_path(); cr.move_to(-45, 0); cr.line_to(45, 0); cr.move_to(0, -45); cr.line_to(0, 45); cr.set_source_rgba(0.8, 0.85, 0.9, 0.7 * a); cr.set_line_width(6); cr.stroke(); cr.restore()
+    cr.rectangle(-10, -130, 20, 30); cr.set_source_rgba(0.10, 0.14, 0.18, a); cr.fill()
+    bl = 260 * abs(math.cos(t * 30))
+    cr.new_path(); cr.move_to(-bl, -130); cr.line_to(bl, -130); cr.set_source_rgba(0.85, 0.9, 0.95, 0.8 * a); cr.set_line_width(8); cr.stroke()
+    cr.new_path(); cr.move_to(-90, 100); cr.line_to(90, 100); cr.move_to(-60, 80); cr.line_to(-60, 100); cr.move_to(60, 80); cr.line_to(60, 100); cr.set_source_rgba(0.6, 0.65, 0.7, a); cr.set_line_width(6); cr.stroke()
+    cr.new_path(); cr.arc(40, 70, 18, 0, 2 * math.pi); cr.set_source_rgba(1, 0.95, 0.75, a); cr.fill()
+    cr.restore()
+    for i in range(3):  # tranquilizer darts
+        u = (t * 0.9 + i / 3) % 1.0
+        x0, y0, x1, y1 = hx + 40, hy + 70, 760, base - 230
+        px, py = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+        cr.new_path(); cr.move_to(px - (x1 - x0) * 0.06, py - (y1 - y0) * 0.06); cr.line_to(px, py); cr.set_source_rgba(*PINK, a * (1 - u * 0.5)); cr.set_line_width(6); cr.stroke()
+
+def m_shack(cr, t, k, a=1.0):
+    """Swamp shack on stilts, yellow lamp over the door, a shaggy shadow slipping inside."""
+    base = 1390
+    swamp_water(cr, t, a, base)
+    sx, sw_, top = 230, 620, base - 470
+    cr.set_source_rgba(0.12, 0.09, 0.07, a)
+    for x in (sx + 30, sx + 220, sx + 400, sx + sw_ - 40): cr.rectangle(x, base - 120, 18, 160); cr.fill()
+    cr.rectangle(sx, top, sw_, 360); cr.set_source_rgba(0.22, 0.17, 0.12, a); cr.fill()
+    for i in range(9):
+        cr.new_path(); cr.move_to(sx, top + 20 + i * 40); cr.line_to(sx + sw_, top + 20 + i * 40 + (i % 2) * 4); cr.set_source_rgba(0.12, 0.09, 0.07, a); cr.set_line_width(4); cr.stroke()
+    cr.new_path(); cr.move_to(sx - 50, top + 10); cr.line_to(sx + sw_ / 2, top - 150); cr.line_to(sx + sw_ + 50, top + 10); cr.close_path(); cr.set_source_rgba(0.30, 0.28, 0.26, a); cr.fill()
+    dx = sx + 240
+    cr.rectangle(dx, top + 120, 150, 240); cr.set_source_rgba(0.02, 0.02, 0.02, a); cr.fill()
+    cr.save(); cr.rectangle(dx, top + 120, 150, 240); cr.clip()
+    p = ease(k * 1.4); ape(cr, t, a, dx + 75 + 180 * (1 - p), top + 380, 0.34, eyes=p < 0.95)
+    cr.restore()
+    lamp = 0.75 + 0.25 * math.sin(t * 9) * (math.sin(t * 2.3) > 0.4)
+    g = cairo.RadialGradient(dx + 75, top + 80, 5, dx + 75, top + 80, 300); g.add_color_stop_rgba(0, 1, 0.85, 0.3, 0.55 * lamp * a); g.add_color_stop_rgba(1, 1, 0.85, 0.3, 0)
+    cr.set_source(g); cr.new_path(); cr.arc(dx + 75, top + 80, 300, 0, 2 * math.pi); cr.fill()
+    cr.new_path(); cr.arc(dx + 75, top + 80, 22, 0, 2 * math.pi); cr.set_source_rgba(1, 0.88, 0.35, lamp * a); cr.fill()
+    cr.rectangle(sx + 440, top + 150, 100, 80); cr.set_source_rgba(1, 0.75, 0.35, 0.35 * a); cr.fill()
+    random.seed(3)
+    for i in range(30):  # drifting spores
+        x = sx + random.uniform(0, sw_); y0 = top + random.uniform(100, 400); u = (t * 0.25 + random.random()) % 1.0
+        cr.new_path(); cr.arc(x + math.sin(t + i) * 20, y0 - u * 300, 5, 0, 2 * math.pi); cr.set_source_rgba(0.75, 1, 0.5, 0.6 * a * (1 - u)); cr.fill()
+    reeds(cr, t, a, base + 5, skip=(200, 880))
+
+def m_frog(cr, t, k, a=1.0):
+    """Frog on a lily pad snapping a fly; a second fly buzzes off toward a far light."""
+    base = 1360
+    swamp_water(cr, t, a, base - 40)
+    cr.save(); cr.translate(820, 760); g = cairo.RadialGradient(0, 0, 5, 0, 0, 200); g.add_color_stop_rgba(0, 1, 0.95, 0.75, 0.6 * a); g.add_color_stop_rgba(1, 1, 0.95, 0.75, 0)
+    cr.set_source(g); cr.new_path(); cr.arc(0, 0, 200, 0, 2 * math.pi); cr.fill(); cr.restore()
+    cr.save(); cr.translate(420, base); cr.scale(1, 0.3); cr.new_path(); cr.arc(0, 0, 260, 0.3, 2 * math.pi - 0.1); cr.line_to(0, 0); cr.close_path(); cr.restore(); cr.set_source_rgba(0.15, 0.50, 0.30, a); cr.fill()
+    cr.save(); cr.translate(420, base - 40)
+    green, dark = (0.35, 0.78, 0.35), (0.18, 0.48, 0.22)
+    cr.new_path(); cr.save(); cr.scale(1.3, 0.8); cr.arc(0, -80, 150, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*green, a); cr.fill()
+    for sg in (-1, 1):
+        cr.new_path(); cr.save(); cr.translate(sg * 170, -10); cr.scale(1.4, 0.6); cr.arc(0, 0, 60, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*dark, a); cr.fill()
+        cr.new_path(); cr.arc(sg * 75, -205, 52, 0, 2 * math.pi); cr.set_source_rgba(*green, a); cr.fill()
+        cr.new_path(); cr.arc(sg * 75, -210, 30, 0, 2 * math.pi); cr.set_source_rgba(1, 0.95, 0.6, a); cr.fill()
+        cr.new_path(); cr.save(); cr.translate(sg * 75, -210); cr.scale(0.5, 1); cr.arc(0, 0, 20, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, a); cr.fill()
+    cr.new_path(); cr.arc(0, -120, 90, 0.2, math.pi - 0.2); cr.set_source_rgba(*INK, a); cr.set_line_width(6); cr.stroke()
+    ph = (t * 0.8) % 1.0; snap = max(0.0, math.sin(ph * math.pi * 2)) if ph < 0.5 else 0.0
+    fx, fy = 180 + 60 * math.sin(t * 3), -330 + 30 * math.cos(t * 4)
+    if snap > 0.05:
+        cr.new_path(); cr.move_to(0, -90); cr.line_to(fx * snap, -90 + (fy + 90) * snap); cr.set_source_rgba(*PINK, a); cr.set_line_width(16); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    if snap < 0.9:
+        cr.new_path(); cr.arc(fx, fy, 10, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+        for sg in (-1, 1):
+            cr.new_path(); cr.save(); cr.translate(fx + sg * 10, fy - 10); cr.rotate(sg * (0.6 + 0.4 * math.sin(t * 60))); cr.scale(1, 0.5); cr.arc(0, 0, 14, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0.8, 0.95, 1, 0.7 * a); cr.fill()
+    cr.restore()
+    u = (t * 0.35) % 1.0  # the fly heading for the chopper light
+    px, py = 560 + 260 * u + 25 * math.sin(t * 7), 1100 - 340 * u + 20 * math.cos(t * 9)
+    cr.set_dash([6, 10]); cr.new_path(); cr.move_to(560, 1100); cr.curve_to(620, 1000, 700, 950, px, py); cr.set_source_rgba(*TEAL, 0.5 * a); cr.set_line_width(3); cr.stroke(); cr.set_dash([])
+    cr.new_path(); cr.arc(px, py, 14, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+    for sg in (-1, 1):
+        cr.new_path(); cr.save(); cr.translate(px + sg * 12, py - 12); cr.rotate(sg * (0.6 + 0.4 * math.sin(t * 50))); cr.scale(1, 0.5); cr.arc(0, 0, 18, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(0.8, 0.95, 1, 0.8 * a); cr.fill()
+
+def m_qr(cr, t, k, a=1.0):
+    """Forearm with a square code-style tattoo (decorative, not a real code) beaming to a bank card."""
+    cr.save(); cr.translate(0, 0)
+    cr.new_path(); cr.move_to(-40, 1180); cr.curve_to(200, 1120, 420, 1110, 640, 1140); cr.curve_to(700, 1150, 720, 1240, 660, 1260); cr.curve_to(420, 1290, 200, 1300, -40, 1330); cr.close_path()
+    cr.set_source_rgba(0.62, 0.45, 0.33, a); cr.fill()
+    for i in range(14):
+        x = 20 + i * 45; cr.new_path(); cr.move_to(x, 1165 + (i % 3) * 8); cr.line_to(x + 8, 1150 + (i % 3) * 8); cr.set_source_rgba(0.35, 0.22, 0.14, 0.7 * a); cr.set_line_width(4); cr.stroke()
+    q = 15; ox, oy = 250, 1145
+    random.seed(21)
+    reveal = ease(k * 2.2)
+    for r in range(9):
+        for c_ in range(9):
+            corner = (r < 3 and c_ < 3) or (r < 3 and c_ > 5) or (r > 5 and c_ < 3)
+            if corner:
+                on = not (r % 6 == 1 and c_ % 6 == 1) if True else True
+                rr, cc = r % 6, c_ % 6
+                on = (rr in (0, 2) or cc in (0, 2)) or (rr == 1 and cc == 1)
+            else:
+                on = random.random() < 0.5
+            if on and (r * 9 + c_) / 81 <= reveal:
+                cr.rectangle(ox + c_ * q, oy + r * q, q - 1, q - 1); cr.set_source_rgba(0.06, 0.08, 0.14, 0.9 * a); cr.fill()
+    scan = (t * 0.8) % 1.0
+    cr.new_path(); cr.move_to(ox - 10, oy + scan * 9 * q); cr.line_to(ox + 9 * q + 10, oy + scan * 9 * q); cr.set_source_rgba(*TEAL, 0.9 * a); cr.set_line_width(4); cr.stroke()
+    bk = back((k - 0.35) * 3)
+    if bk > 0:
+        cr.set_dash([14, 12]); cr.new_path(); cr.move_to(ox + 70, oy - 20); cr.curve_to(ox + 140, 900, 700, 860, 760, 930); cr.set_source_rgba(*TEAL, 0.8 * a); cr.set_line_width(5); cr.stroke(); cr.set_dash([])
+        cr.save(); cr.translate(800, 930); cr.scale(bk, bk); cr.rotate(0.06)
+        rrect(cr, -190, -110, 380, 230, 26); cr.set_source_rgba(*ORANGE, a); cr.fill()
+        cr.rectangle(-190, -60, 380, 40); cr.set_source_rgba(*INK, 0.85 * a); cr.fill()
+        rrect(cr, -150, 0, 70, 50, 8); cr.set_source_rgba(1, 0.9, 0.6, a); cr.fill()
+        text(cr, "$$$", 80, 80, 64, INK, stroke=0, alpha=a)
+        cr.restore()
+    cr.restore()
+
+def crosshair(cr, t, a, x, y, r, c):
+    cr.new_path(); cr.arc(x, y, r, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.set_line_width(7); cr.stroke()
+    cr.new_path(); cr.move_to(x - r - 30, y); cr.line_to(x - 18, y); cr.move_to(x + 18, y); cr.line_to(x + r + 30, y)
+    cr.move_to(x, y - r - 30); cr.line_to(x, y - 18); cr.move_to(x, y + 18); cr.line_to(x, y + r + 30); cr.stroke()
+
+def hunter(cr, t, a, cx, cy, s):
+    """Generic hunter silhouette: cap, vest, no likeness of anyone."""
+    cr.save(); cr.translate(cx, cy); cr.scale(s, s)
+    c = (0.10, 0.12, 0.14)
+    cr.new_path(); cr.move_to(-70, 0); cr.line_to(-55, -260); cr.line_to(55, -260); cr.line_to(70, 0); cr.line_to(15, 0); cr.line_to(0, -150); cr.line_to(-15, 0); cr.close_path(); cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.move_to(-95, -250); cr.curve_to(-100, -420, 100, -420, 95, -250); cr.close_path(); cr.set_source_rgba(0.30, 0.36, 0.20, a); cr.fill()
+    cr.new_path(); cr.arc(0, -470, 58, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.move_to(-62, -490); cr.curve_to(-60, -560, 60, -560, 62, -490); cr.line_to(130, -480); cr.line_to(62, -470); cr.close_path(); cr.set_source_rgba(*ORANGE, a); cr.fill()
+    cr.restore()
+
+def m_choice(cr, t, k, a=1.0):
+    base = 1400
+    swamp_water(cr, t, a, base)
+    ape(cr, t, a, 300, base, 0.48, step=False)
+    hunter(cr, t, a, 780, base, 0.75)
+    pulse = 0.5 + 0.5 * math.sin(t * 5)
+    sel = 0 if (t % 2.4) < 1.2 else 1
+    crosshair(cr, t, a * (0.6 + 0.4 * pulse * (sel == 0)), 300, base - 300, 70, PINK)
+    crosshair(cr, t, a * (0.6 + 0.4 * pulse * (sel == 1)), 780, base - 300, 70, ORANGE)
+    reeds(cr, t, a, base + 5, skip=(160, 920))
+
+MOTIFS.update({"ape": m_ape, "flyer": m_flyer, "effigy": m_effigy, "heli": m_heli, "shack": m_shack, "frog": m_frog, "qr": m_qr, "choice": m_choice})
+
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
     text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)

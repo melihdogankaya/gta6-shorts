@@ -1,0 +1,17 @@
+{
+  "slug": "2026-12-29-skunk-ape",
+  "theme": "night",
+  "voice": "am_michael",
+  "highlight": ["bigfoot", "monster", "man", "vanished", "flyer", "rusty", "anchor", "skunk", "ape", "kirk", "effigies", "helicopter", "cottonmouth", "lake", "tranquilizer", "shack", "black", "frog", "fly", "harry", "sherrick", "tattoo", "qr", "code", "bank", "swamp", "dollars", "creature"],
+  "scenes": [
+    {"text": "GTA 6's Bigfoot isn't a monster. He's a man who vanished ten years ago.", "type": "hook", "title": "GTA 6", "subtitle": "BIGFOOT IS A MAN", "pill": "MISSING 10 YEARS", "motif": "ape", "motif_alpha": 1.0},
+    {"text": "It starts with a flyer at the Rusty Anchor: Have you seen Skunk Ape?", "type": "bigtext", "big": "RUSTY ANCHOR", "small": "READ THE FLYER", "size": 130, "color": "teal", "motif": "flyer", "motif_alpha": 1.0, "theme": "sunset"},
+    {"text": "Call the hunter, Kirk, find three carved tree effigies, and he calls you back.", "type": "counter", "from": 0, "to": 3, "label": "TREE EFFIGIES", "motif": "effigy", "motif_alpha": 1.0},
+    {"text": "Now you're in his helicopter over Cottonmouth Lake, firing tranquilizer darts.", "type": "bigtext", "big": "COTTONMOUTH LAKE", "small": "TRANQ DARTS FROM THE CHOPPER", "size": 110, "color": "orange", "motif": "heli", "motif_alpha": 1.0},
+    {"text": "The ape flees into a swamp shack. You follow, and black out.", "type": "pill", "pill": "DON'T GO IN THE SHACK", "color": "pink", "y": 480, "motif": "shack", "motif_alpha": 1.0},
+    {"text": "You become a frog eating flies, then a fly chasing the chopper's light.", "type": "reveal", "items": [{"text": "YOU = FROG", "color": "teal"}, {"text": "THEN = FLY", "color": "orange"}], "size": 120, "motif": "frog", "motif_alpha": 1.0},
+    {"text": "Then Kirk confesses: the ape is Harry Sherrick, and his tattoo is a QR code to his bank account.", "type": "bigtext", "big": "HARRY SHERRICK", "small": "TATTOO = BANK QR CODE", "size": 125, "color": "pink", "motif": "qr", "motif_alpha": 1.0, "theme": "city"},
+    {"text": "Shoot the ape for up to ten thousand dollars. Shoot Kirk, and the ape drags him into the swamp.", "type": "checklist", "items": [["Shoot the ape = up to $10,000", true], ["Shoot Kirk = dragged away", false]], "motif": "choice", "motif_alpha": 1.0},
+    {"text": "So who's the real monster? Follow for the next GTA 6 creature.", "type": "cta", "big": "WHO'S THE MONSTER?", "button": "FOLLOW", "motif": "ape", "motif_alpha": 0.5, "dark": true}
+  ]
+}
