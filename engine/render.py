@@ -1256,6 +1256,198 @@ def m_choice(cr, t, k, a=1.0):
 
 MOTIFS.update({"ape": m_ape, "flyer": m_flyer, "effigy": m_effigy, "heli": m_heli, "shack": m_shack, "frog": m_frog, "qr": m_qr, "choice": m_choice})
 
+
+# ---- Nancy / cell tower motifs (original drawings) ----
+RED = (0.86, 0.16, 0.18)
+
+def hill(cr, a, base=1400, top=1180):
+    cr.new_path(); cr.move_to(0, base); cr.curve_to(220, top + 40, 380, top - 20, 560, top); cr.curve_to(760, top + 20, 900, top + 90, W, base - 60)
+    cr.line_to(W, H); cr.line_to(0, H); cr.close_path(); cr.set_source_rgba(0.05, 0.08, 0.10, a); cr.fill()
+
+def m_celltower(cr, t, k, a=1.0):
+    """Red-and-white lattice cell mast on a hilltop, fenced hut with a locked door, warning speaker."""
+    hill(cr, a)
+    x, top, base = 600, 690, 1190
+    n = 8
+    for j in range(n):  # striped mast
+        y0 = base - (base - top) * j / n; y1 = base - (base - top) * (j + 1) / n
+        w0 = 70 - 52 * j / n; w1 = 70 - 52 * (j + 1) / n
+        c = RED if j % 2 == 0 else (0.95, 0.95, 0.95)
+        cr.set_source_rgba(*c, a); cr.set_line_width(6)
+        cr.new_path(); cr.move_to(x - w0, y0); cr.line_to(x - w1, y1); cr.move_to(x + w0, y0); cr.line_to(x + w1, y1)
+        cr.move_to(x - w0, y0); cr.line_to(x + w1, y1); cr.move_to(x + w0, y0); cr.line_to(x - w1, y1); cr.stroke()
+    for dx in (-26, 26):  # antenna panels
+        rrect(cr, x + dx - 10, top + 20, 20, 70, 5); cr.set_source_rgba(0.85, 0.85, 0.88, a); cr.fill()
+    on = 1.0 if int(t * 1.6) % 2 == 0 else 0.25
+    cr.new_path(); cr.arc(x, top - 10, 13, 0, 2 * math.pi); cr.set_source_rgba(*RED, on * a); cr.fill()
+    for i in range(3):
+        r = ((t * 110 + i * 80) % 240) + 24
+        cr.new_path(); cr.arc(x, top - 10, r, -math.pi * 0.85, -math.pi * 0.15); cr.set_source_rgba(*TEAL, a * 0.55 * (1 - r / 270)); cr.set_line_width(4); cr.stroke()
+    hx, hy = 330, 1220  # hut
+    cr.rectangle(hx - 110, hy - 150, 220, 150); cr.set_source_rgba(0.55, 0.58, 0.60, a); cr.fill()
+    cr.rectangle(hx - 125, hy - 165, 250, 22); cr.set_source_rgba(0.35, 0.38, 0.40, a); cr.fill()
+    cr.rectangle(hx - 38, hy - 120, 76, 120); cr.set_source_rgba(0.20, 0.24, 0.28, a); cr.fill()
+    cr.new_path(); cr.arc(hx + 22, hy - 58, 7, 0, 2 * math.pi); cr.set_source_rgba(*ORANGE, a); cr.fill()
+    rrect(cr, hx + 8, hy - 52, 30, 26, 4); cr.set_source_rgba(*ORANGE, a); cr.fill()  # padlock
+    cr.new_path(); cr.arc(hx + 23, hy - 52, 10, math.pi, 0); cr.set_source_rgba(*ORANGE, a); cr.set_line_width(5); cr.stroke()
+    shake = math.sin(t * 40) * 4 * ease((k - 0.4) * 3)  # door being forced
+    cr.rectangle(hx - 38 + shake, hy - 120, 4, 120); cr.set_source_rgba(1, 1, 1, 0.5 * a); cr.fill()
+    px, py = 150, 1090  # speaker
+    cr.rectangle(px - 4, py, 8, 150); cr.set_source_rgba(0.5, 0.5, 0.55, a); cr.fill()
+    cr.new_path(); cr.move_to(px - 10, py - 18); cr.line_to(px + 30, py - 40); cr.line_to(px + 30, py + 20); cr.line_to(px - 10, py + 2); cr.close_path()
+    cr.set_source_rgba(0.8, 0.8, 0.85, a); cr.fill()
+    for i in range(3):
+        rr = 40 + i * 26 + (t * 40 % 26)
+        cr.new_path(); cr.arc(px + 30, py - 10, rr, -0.6, 0.6); cr.set_source_rgba(*PINK, a * 0.7 * (1 - i / 3)); cr.set_line_width(5); cr.stroke()
+    cr.set_source_rgba(0.75, 0.80, 0.85, 0.55 * a); cr.set_line_width(2)  # chain-link fence
+    for fx in range(60, 1040, 26):
+        cr.new_path(); cr.move_to(fx, 1250); cr.line_to(fx + 26, 1340); cr.move_to(fx + 26, 1250); cr.line_to(fx, 1340); cr.stroke()
+    cr.set_line_width(6)
+    for fx in range(60, 1060, 160):
+        cr.new_path(); cr.move_to(fx, 1240); cr.line_to(fx, 1345); cr.stroke()
+    cr.new_path(); cr.move_to(60, 1250); cr.line_to(1020, 1250); cr.stroke()
+    rrect(cr, 700, 1265, 260, 60, 6); cr.set_source_rgba(0.95, 0.95, 0.95, a); cr.fill()
+    text(cr, "KEEP OUT", 830, 1310, 40, RED, FONT, stroke=0, alpha=a)
+
+def m_call(cr, t, k, a=1.0):
+    """Phone ringing with an incoming call from an unknown number."""
+    vib = math.sin(t * 50) * 6 * (1 if int(t * 1.5) % 2 == 0 else 0)
+    cr.save(); cr.translate(W / 2 + vib, 1060); cr.rotate(-0.05)
+    for i in range(3):
+        r = ((t * 160 + i * 70) % 210) + 330
+        cr.new_path(); cr.arc(0, 0, r, -0.5, 0.5); cr.set_source_rgba(*PINK, a * 0.5 * (1 - (r - 330) / 210)); cr.set_line_width(6); cr.stroke()
+        cr.new_path(); cr.arc(0, 0, r, math.pi - 0.5, math.pi + 0.5); cr.stroke()
+    rrect(cr, -170, -320, 340, 640, 50); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(8); cr.stroke()
+    rrect(cr, -140, -280, 280, 560, 26); cr.set_source_rgba(0.10, 0.12, 0.20, a); cr.fill()
+    text(cr, "INCOMING CALL", 0, -210, 30, (0.7, 0.8, 0.9), FONT2, stroke=0, alpha=a)
+    cr.new_path(); cr.arc(0, -90, 70, 0, 2 * math.pi); cr.set_source_rgba(0.25, 0.30, 0.40, a); cr.fill()
+    text(cr, "?", 0, -62, 90, WHITE, stroke=0, alpha=a)
+    text(cr, "UNKNOWN", 0, 40, 50, WHITE, stroke=0, alpha=a)
+    for bx, c in ((-70, RED), (70, (0.2, 0.8, 0.4))):
+        pr = 1 + 0.08 * math.sin(t * 8) if bx > 0 else 1
+        cr.new_path(); cr.arc(bx, 190, 42 * pr, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.fill()
+    cr.restore()
+
+def monitor(cr, a, cx=540, cy=1050, w=760, h=470):
+    rrect(cr, cx - w / 2, cy - h / 2, w, h, 26); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(8); cr.stroke()
+    rrect(cr, cx - w / 2 + 30, cy - h / 2 + 30, w - 60, h - 60, 14); cr.set_source_rgba(0.05, 0.10, 0.16, a); cr.fill()
+    cr.rectangle(cx - 50, cy + h / 2, 100, 60); cr.set_source_rgba(*INK, a); cr.fill(); rrect(cr, cx - 160, cy + h / 2 + 55, 320, 26, 10); cr.fill()
+
+def m_spyscreen(cr, t, k, a=1.0):
+    """Hut computer: a 'data checks' list with the two names ticking off, plus a pink sticky note."""
+    monitor(cr, a)
+    text(cr, "DATA CHECKS TO DO", 200, 900, 44, ORANGE, FONT, anchor="l", stroke=0, alpha=a)
+    rows = ["LUCIA CAMINOS", "JASON DUVAL"]
+    for i, r in enumerate(rows):
+        kk = ease((k - 0.25 - i * 0.2) * 4); y = 990 + i * 95
+        rrect(cr, 200, y - 52, 560, 74, 12); cr.set_source_rgba(0.10, 0.20, 0.28, a); cr.fill()
+        text(cr, r, 225, y, 40, WHITE, FONT2, anchor="l", stroke=0, alpha=a)
+        if kk > 0:
+            cr.new_path(); cr.move_to(700, y - 18); cr.line_to(716, y); cr.line_to(744, y - 36)
+            cr.set_source_rgba(*TEAL, kk * a); cr.set_line_width(9); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    for j in range(3):
+        cr.rectangle(200, 1150 + j * 22, 360 - j * 80, 10); cr.set_source_rgba(0.4, 0.6, 0.7, 0.5 * a); cr.fill()
+    note(cr, 820, 1160, 150, 130, 0.12, a, c=(1.0, 0.62, 0.78))
+    pin(cr, 820, 1105, a)
+
+def m_ledger(cr, t, k, a=1.0):
+    """Spreadsheet of collected data with cells filling in and a highlighted total row."""
+    monitor(cr, a, cy=1060)
+    x0, y0, cw, rh = 200, 870, 170, 52
+    for r in range(5):
+        for c in range(4):
+            fill = ease((k * 1.6 - (r * 4 + c) * 0.05) * 4)
+            cr.rectangle(x0 + c * cw, y0 + r * rh, cw - 6, rh - 6); cr.set_source_rgba(0.10, 0.20, 0.28, a); cr.fill()
+            if fill > 0:
+                cr.rectangle(x0 + c * cw + 12, y0 + r * rh + 18, (cw - 40) * fill * (0.5 + 0.5 * ((r * 7 + c * 3) % 5) / 4), 12)
+                cr.set_source_rgba(*(TEAL if c else WHITE), 0.7 * a); cr.fill()
+    ty = y0 + 5 * rh + 6
+    rrect(cr, x0, ty, 4 * cw - 6, 64, 10); cr.set_source_rgba(*PINK, a); cr.fill()
+    text(cr, "TOTAL TO DATE", x0 + 20, ty + 45, 38, WHITE, FONT, anchor="l", stroke=0, alpha=a)
+    text(cr, "$$$", x0 + 4 * cw - 30, ty + 45, 38, WHITE, FONT, anchor="r", stroke=0, alpha=a)
+
+def garage(cr, t, a, open_k, gx=300, base=1360, gw=480, gh=330):
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.06, 0.09, 0.08, a); cr.fill()
+    cr.rectangle(gx - 40, base - gh - 60, gw + 80, gh + 60); cr.set_source_rgba(0.16, 0.36, 0.24, a); cr.fill()  # green wooden garage
+    for j in range(0, gw + 80, 34):
+        cr.new_path(); cr.move_to(gx - 40 + j, base - gh - 60); cr.line_to(gx - 40 + j, base); cr.set_source_rgba(0.10, 0.26, 0.17, a); cr.set_line_width(3); cr.stroke()
+    cr.new_path(); cr.move_to(gx - 70, base - gh - 60); cr.line_to(gx + gw / 2, base - gh - 150); cr.line_to(gx + gw + 70, base - gh - 60); cr.close_path()
+    cr.set_source_rgba(0.22, 0.20, 0.18, a); cr.fill()
+    cr.rectangle(gx, base - gh, gw, gh); cr.set_source_rgba(0.03, 0.04, 0.05, a); cr.fill()
+    if open_k > 0.05:
+        g = cairo.LinearGradient(0, base - gh, 0, base); g.add_color_stop_rgba(0, 1, 0.85, 0.55, 0.10 * a); g.add_color_stop_rgba(1, 1, 0.85, 0.55, 0.35 * a * open_k)
+        cr.rectangle(gx, base - gh, gw, gh); cr.set_source(g); cr.fill()
+        offroader(cr, t, a * ease(open_k * 1.5), gx + gw / 2, base - 20)
+    door = 1 - 0.85 * open_k
+    cr.rectangle(gx, base - gh, gw, gh * door); cr.set_source_rgba(0.80, 0.78, 0.72, a); cr.fill()
+    for j in range(1, 7):
+        y = base - gh + j * gh * door / 7; cr.new_path(); cr.move_to(gx, y); cr.line_to(gx + gw, y); cr.set_source_rgba(0.58, 0.56, 0.52, a); cr.set_line_width(3); cr.stroke()
+
+def offroader(cr, t, a, cx, by):
+    """Generic boxy two-door off-roader, white with a brown stripe (original drawing)."""
+    cr.save(); cr.translate(cx, by)
+    cr.new_path(); cr.move_to(-190, -40); cr.line_to(-190, -120); cr.line_to(-120, -125); cr.line_to(-95, -215); cr.line_to(60, -215); cr.line_to(70, -125); cr.line_to(190, -120); cr.line_to(195, -40); cr.close_path()
+    cr.set_source_rgba(0.95, 0.93, 0.88, a); cr.fill()
+    cr.rectangle(-190, -105, 385, 18); cr.set_source_rgba(0.50, 0.32, 0.18, a); cr.fill()
+    cr.new_path(); cr.move_to(-85, -200); cr.line_to(-105, -132); cr.line_to(-10, -132); cr.line_to(-10, -200); cr.close_path(); cr.set_source_rgba(0.45, 0.70, 0.85, 0.8 * a); cr.fill()
+    cr.rectangle(5, -200, 50, 68); cr.fill()
+    for wx in (-115, 120):
+        cr.new_path(); cr.arc(wx, -38, 48, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+        cr.new_path(); cr.arc(wx, -38, 20, 0, 2 * math.pi); cr.set_source_rgba(0.7, 0.7, 0.72, a); cr.fill()
+    gl = 0.7 + 0.3 * math.sin(t * 3)
+    cr.new_path(); cr.arc(182, -100, 12, 0, 2 * math.pi); cr.set_source_rgba(1, 0.95, 0.7, gl * a); cr.fill()
+    cr.restore()
+
+def m_keypad(cr, t, k, a=1.0):
+    """Closed green garage with a side keypad typing in the code 6156; the light turns green."""
+    garage(cr, t, a, 0.0, gx=200)
+    kx, ky = 860, 1020
+    rrect(cr, kx - 120, ky - 230, 240, 420, 24); cr.set_source_rgba(0.12, 0.14, 0.17, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(5); cr.stroke()
+    code = "6156"; n = min(4, int(max(0.0, k - 0.1) * 9))
+    rrect(cr, kx - 95, ky - 205, 190, 70, 10); cr.set_source_rgba(0.03, 0.12, 0.10, a); cr.fill()
+    text(cr, code[:n] if n else "_", kx, ky - 150, 54, ORANGE, FONT, stroke=0, alpha=a)
+    for i in range(12):
+        bx = kx - 62 + (i % 3) * 62; by = ky - 95 + (i // 3) * 62
+        lab = "123456789*0#"[i]; pressed = n > 0 and lab == code[n - 1] and (t * 9) % 1 < 0.5
+        rrect(cr, bx - 24, by - 24, 48, 48, 8); cr.set_source_rgba(*(ORANGE if pressed else (0.30, 0.33, 0.38)), a); cr.fill()
+        text(cr, lab, bx, by + 12, 30, WHITE, FONT2, stroke=0, alpha=a)
+    led = (0.2, 0.9, 0.4) if n >= 4 else RED
+    cr.new_path(); cr.arc(kx, ky + 170, 12, 0, 2 * math.pi); cr.set_source_rgba(*led, a); cr.fill()
+
+def m_crawler(cr, t, k, a=1.0):
+    """Garage door rolls up to reveal the white off-roader inside."""
+    garage(cr, t, a, ease(k * 2.2))
+
+def m_cabinet(cr, t, k, a=1.0):
+    """Filing cabinet drawer slides open: a note with 7522 rises out; a glowing '?' lock waits nowhere."""
+    cx, base = 400, 1380
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.20, 0.13, 0.08, a); cr.fill()
+    for j in range(0, W, 90):
+        cr.new_path(); cr.move_to(j, base); cr.line_to(j - 40, H); cr.set_source_rgba(0.12, 0.08, 0.05, a); cr.set_line_width(3); cr.stroke()
+    cr.rectangle(cx - 160, base - 560, 320, 560); cr.set_source_rgba(0.42, 0.46, 0.50, a); cr.fill()
+    for d in range(4):
+        y = base - 545 + d * 137
+        rrect(cr, cx - 145, y, 290, 125, 6); cr.set_source_rgba(0.50, 0.55, 0.60, a); cr.fill()
+        rrect(cr, cx - 40, y + 20, 80, 18, 6); cr.set_source_rgba(0.25, 0.28, 0.30, a); cr.fill()
+    op = ease((k - 0.05) * 3)  # top drawer slides out
+    y = base - 545
+    rrect(cr, cx - 145 + op * 120, y - op * 20, 290, 125, 6); cr.set_source_rgba(0.58, 0.62, 0.66, a); cr.fill()
+    rrect(cr, cx - 40 + op * 120, y + 20 - op * 20, 80, 18, 6); cr.set_source_rgba(0.25, 0.28, 0.30, a); cr.fill()
+    nk = back((k - 0.3) * 3)
+    if nk > 0:
+        cr.save(); cr.translate(cx + 300, y + 60 - 50 * nk); cr.rotate(-0.08); cr.scale(nk, nk)
+        note(cr, 0, 0, 260, 150, 0, a, c=(0.98, 0.96, 0.88), label="7522", lc=RED, size=78); cr.restore()
+    lk = ease((k - 0.55) * 3); gl = 0.6 + 0.4 * math.sin(t * 4)
+    if lk > 0:
+        lx, ly = 830, 1200
+        cr.new_path(); cr.arc(lx, ly, 120, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.18 * gl * lk * a); cr.fill()
+        cr.new_path(); cr.arc(lx, ly - 40, 50, math.pi, 0); cr.set_source_rgba(*PINK, lk * a); cr.set_line_width(16); cr.stroke()
+        rrect(cr, lx - 75, ly - 40, 150, 120, 16); cr.set_source_rgba(*PINK, lk * a); cr.fill()
+        text(cr, "?", lx, ly + 52, 100, WHITE, stroke=0, alpha=lk * a)
+
+MOTIFS.update({"celltower": m_celltower, "call": m_call, "spyscreen": m_spyscreen, "ledger": m_ledger,
+               "keypad": m_keypad, "crawler": m_crawler, "cabinet": m_cabinet})
+
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
     text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)

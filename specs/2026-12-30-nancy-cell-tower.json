@@ -1,0 +1,147 @@
+{
+  "slug": "2026-12-30-nancy-cell-tower",
+  "theme": "night",
+  "voice": "am_michael",
+  "highlight": [
+    "phone",
+    "call",
+    "calls",
+    "cell",
+    "tower",
+    "manifest",
+    "canyon",
+    "port",
+    "gellhorn",
+    "unknown",
+    "locked",
+    "hut",
+    "military",
+    "sweetie",
+    "data",
+    "jason",
+    "lucia",
+    "garage",
+    "grayson",
+    "lummox",
+    "canis",
+    "crawler",
+    "nancy",
+    "dead",
+    "code",
+    "dollars",
+    "lock"
+  ],
+  "scenes": [
+    {
+      "text": "In GTA 6, a stranger is reading Jason's phone, and she'll call to prove it.",
+      "type": "hook",
+      "title": "GTA 6",
+      "subtitle": "SHE READS YOUR PHONE",
+      "pill": "UNKNOWN NUMBER",
+      "motif": "call",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "Drive to the cell tower atop Manifest Canyon, north of Port Gellhorn.",
+      "type": "bigtext",
+      "big": "MANIFEST CANYON",
+      "small": "NORTH OF PORT GELLHORN",
+      "size": 120,
+      "color": "teal",
+      "motif": "celltower",
+      "motif_alpha": 1.0,
+      "theme": "sunset"
+    },
+    {
+      "text": "Ignore the warning speaker, force the locked hut door, and an unknown number calls.",
+      "type": "pill",
+      "pill": "FORCE THE DOOR",
+      "color": "pink",
+      "y": 500,
+      "motif": "celltower",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "She knows Jason's name and military past. Phone data, sweetie. It's all here.",
+      "type": "bigtext",
+      "big": "\"PHONE DATA, SWEETIE.\"",
+      "small": "SHE KNOWS HIS PAST",
+      "size": 96,
+      "color": "pink",
+      "motif": "call",
+      "motif_alpha": 0.9
+    },
+    {
+      "text": "About two in-game days later, the hut opens: data checks on Jason and Lucia.",
+      "type": "counter",
+      "from": 0,
+      "to": 2,
+      "label": "IN-GAME DAYS LATER",
+      "motif": "spyscreen",
+      "motif_alpha": 1.0,
+      "theme": "city"
+    },
+    {
+      "text": "Her total so far: 352,859 dollars.",
+      "type": "counter",
+      "from": 0,
+      "to": 352859,
+      "prefix": "$",
+      "format": "{:,.0f}",
+      "label": "TOTAL TO DATE",
+      "motif": "ledger",
+      "motif_alpha": 1.0,
+      "theme": "city"
+    },
+    {
+      "text": "A note gives her garage code, 6156, near Grayson.",
+      "say": "A note gives her garage code, 6 1 5 6, near Grayson.",
+      "type": "bigtext",
+      "big": "6156",
+      "small": "GARAGE CODE · LUMMOX COUNTY",
+      "size": 200,
+      "color": "orange",
+      "motif": "keypad",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "Inside: her white 1982 Canis Crawler. Next door, Nancy lies dead.",
+      "say": "Inside: her white nineteen eighty-two Canis Crawler. Next door, Nancy lies dead.",
+      "type": "reveal",
+      "items": [
+        {
+          "text": "'82 CANIS CRAWLER",
+          "color": "teal"
+        },
+        {
+          "text": "NANCY: DEAD",
+          "color": "pink"
+        }
+      ],
+      "size": 100,
+      "motif": "crawler",
+      "motif_alpha": 1.0
+    },
+    {
+      "text": "But a second code, 7522, sits by her body, and opens nothing anyone has found.",
+      "say": "But a second code, 7 5 2 2, sits by her body, and opens nothing anyone has found.",
+      "type": "bigtext",
+      "big": "7522 = ?",
+      "small": "OPENS NOTHING... YET",
+      "size": 180,
+      "color": "pink",
+      "motif": "cabinet",
+      "motif_alpha": 1.0,
+      "dark": true
+    },
+    {
+      "text": "Find that lock? Follow for more GTA 6 secrets.",
+      "type": "cta",
+      "big": "WHERE'S THE LOCK?",
+      "button": "FOLLOW",
+      "motif": "celltower",
+      "motif_alpha": 0.5
+    }
+  ],
+  "speed": 1.12
+}

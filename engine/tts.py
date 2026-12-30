@@ -16,7 +16,7 @@ sr = 24000
 parts = [np.zeros(int(0.35 * sr), dtype=np.float32)]
 t, meta = 0.35, []
 for sc in spec["scenes"]:
-    s, sr = k.create(sc["text"], voice=voice, speed=speed, lang="en-us")
+    s, sr = k.create(sc.get("say", sc["text"]), voice=voice, speed=speed, lang="en-us")
     d = len(s) / sr
     meta.append({"text": sc["text"], "start": t, "end": t + d})
     parts += [s.astype(np.float32), np.zeros(int(0.28 * sr), dtype=np.float32)]
