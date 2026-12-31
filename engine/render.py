@@ -142,7 +142,7 @@ def pine(cr, x, base, s, c):
     cr.restore()
 
 def bg_night(cr, t, dark):
-    """Moonlit woods (original drawing)."""
+    """ woods (original drawing)."""
     g = cairo.LinearGradient(0, 0, 0, H)
     g.add_color_stop_rgb(0, 0.04, 0.03, 0.12); g.add_color_stop_rgb(0.55, 0.07, 0.08, 0.20); g.add_color_stop_rgb(1, 0.01, 0.02, 0.04)
     cr.set_source(g); cr.paint()
@@ -1447,6 +1447,231 @@ def m_cabinet(cr, t, k, a=1.0):
 
 MOTIFS.update({"celltower": m_celltower, "call": m_call, "spyscreen": m_spyscreen, "ledger": m_ledger,
                "keypad": m_keypad, "crawler": m_crawler, "cabinet": m_cabinet})
+
+# ---- Lake Bonner HOA killer motifs (original drawings, nothing graphic) ----
+CHIFFON = (0.96, 0.94, 0.86)
+
+def m_hoa_notice(cr, t, k, a=1.0):
+    """HOA violation notice slides in on a clipboard; a red FINAL NOTICE stamp slams down."""
+    sl = ease(k * 3)
+    cr.save(); cr.translate(540, 1080 + (1 - sl) * 500); cr.rotate(-0.06)
+    rrect(cr, -300, -340, 600, 680, 22); cr.set_source_rgba(0.38, 0.26, 0.16, a); cr.fill()
+    rrect(cr, -110, -370, 220, 70, 14); cr.set_source_rgba(0.70, 0.72, 0.75, a); cr.fill()
+    cr.rectangle(-260, -290, 520, 600); cr.set_source_rgba(*CHIFFON, a); cr.fill()
+    text(cr, "HOMEOWNERS", 0, -220, 46, INK, FONT, stroke=0, alpha=a)
+    text(cr, "ASSOCIATION", 0, -170, 46, INK, FONT, stroke=0, alpha=a)
+    text(cr, "VIOLATION NOTICE", 0, -105, 38, RED, FONT, stroke=0, alpha=a)
+    for j in range(7):
+        cr.rectangle(-210, -60 + j * 42, 420 - (j % 3) * 70, 12); cr.set_source_rgba(*INK, 0.35 * a); cr.fill()
+    sk = back((k - 0.35) * 4)
+    if sk > 0:
+        cr.save(); cr.translate(20, 170); cr.rotate(-0.22); cr.scale(1.6 - 0.6 * min(1, sk), 1.6 - 0.6 * min(1, sk))
+        rrect(cr, -220, -62, 440, 124, 14); cr.set_source_rgba(*RED, 0.9 * a); cr.set_line_width(12); cr.stroke()
+        text(cr, "FINAL NOTICE", 0, 22, 66, RED, FONT, stroke=0, alpha=0.9 * a)
+        cr.restore()
+    cr.restore()
+
+def m_lakehood(cr, t, k, a=1.0):
+    """Ring of suburban houses around a small moonlit lake, one window glowing red."""
+    cr.rectangle(0, 1020, W, H - 1020); cr.set_source_rgba(0.04, 0.10, 0.07, a); cr.fill()
+    cr.save(); cr.translate(540, 1230); cr.scale(1, 0.36); cr.new_path(); cr.arc(0, 0, 380, 0, 2 * math.pi); cr.restore()
+    cr.set_source_rgba(0.06, 0.20, 0.30, a); cr.fill()
+    for i in range(5):
+        y = 1180 + i * 22; w = 260 - i * 30 + math.sin(t * 2 + i) * 20
+        cr.new_path(); cr.move_to(540 - w / 2, y); cr.line_to(540 + w / 2, y); cr.set_source_rgba(0.95, 0.93, 0.85, 0.18 * a); cr.set_line_width(4); cr.stroke()
+    houses = [(110, 1080, 0.9), (270, 1040, 0.8), (430, 1025, 0.75), (650, 1025, 0.75), (810, 1040, 0.8), (970, 1080, 0.9),
+              (90, 1380, 1.2), (990, 1380, 1.2)]
+    for i, (x, y, s) in enumerate(houses):
+        cr.save(); cr.translate(x, y); cr.scale(s, s)
+        cr.rectangle(-60, -60, 120, 60); cr.set_source_rgba(0.80, 0.78, 0.72, a); cr.fill()
+        cr.new_path(); cr.move_to(-72, -60); cr.line_to(0, -105); cr.line_to(72, -60); cr.close_path(); cr.set_source_rgba(0.30, 0.22, 0.22, a); cr.fill()
+        evil = i == 0
+        gl = (0.6 + 0.4 * math.sin(t * 3)) if evil else 1
+        cr.rectangle(-40, -45, 30, 26); cr.set_source_rgba(*((0.95, 0.15, 0.18) if evil else (1, 0.85, 0.5)), gl * a); cr.fill()
+        cr.rectangle(10, -45, 30, 26); cr.set_source_rgba(1, 0.85, 0.5, (0.25 if i % 2 else 0.9) * a); cr.fill()
+        cr.restore()
+
+def m_paintwall(cr, t, k, a=1.0):
+    """Backyard wall: approved white on one side, a red-painted WHITE WASH scrawl dripping on the other."""
+    base = 1390
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.05, 0.12, 0.07, a); cr.fill()
+    cr.rectangle(70, 760, 940, base - 760); cr.set_source_rgba(0.78, 0.74, 0.64, a); cr.fill()
+    for j in range(780, base, 60):
+        cr.new_path(); cr.move_to(70, j); cr.line_to(1010, j); cr.set_source_rgba(0.62, 0.58, 0.50, a); cr.set_line_width(3); cr.stroke()
+    cov = ease(k * 1.6)
+    cr.rectangle(70, 760, 300 * cov + 10, base - 760); cr.set_source_rgba(*CHIFFON, a); cr.fill()
+    rx = 70 + 300 * cov  # paint roller
+    rrect(cr, rx - 18, 900, 36, 200, 12); cr.set_source_rgba(*CHIFFON, a); cr.fill_preserve(); cr.set_source_rgba(0.5, 0.5, 0.5, a); cr.set_line_width(3); cr.stroke()
+    cr.new_path(); cr.move_to(rx, 1000); cr.line_to(rx + 60, 1000); cr.line_to(rx + 60, 1220); cr.set_source_rgba(0.35, 0.35, 0.38, a); cr.set_line_width(10); cr.stroke()
+    sk = ease((k - 0.25) * 2.5)
+    cr.save(); cr.translate(700, 1010); cr.rotate(-0.06)
+    text(cr, "WHITE", 0, 0, 120, RED, FONT, stroke=0, alpha=sk * a)
+    text(cr, "WASH", 0, 140, 120, RED, FONT, stroke=0, alpha=sk * a)
+    for dx, ln in ((-140, 70), (-40, 110), (60, 60), (150, 95)):
+        d = ln * ease((k - 0.45) * 2)
+        cr.new_path(); cr.move_to(dx, 150); cr.line_to(dx, 150 + d); cr.set_source_rgba(*RED, sk * a); cr.set_line_width(10); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    cr.restore()
+    cr.new_path(); cr.arc(220, 820, 30, 0, 2 * math.pi); cr.set_source_rgba(*TEAL, a); cr.fill()
+    cr.new_path(); cr.move_to(206, 820); cr.line_to(218, 834); cr.line_to(238, 806); cr.set_source_rgba(*INK, a); cr.set_line_width(7); cr.stroke()
+
+def mower(cr, a, x, y, s=1.0):
+    cr.save(); cr.translate(x, y); cr.scale(s, s)
+    rrect(cr, -90, -60, 180, 60, 18); cr.set_source_rgba(0.85, 0.25, 0.15, a); cr.fill()
+    rrect(cr, -40, -90, 70, 34, 8); cr.set_source_rgba(0.25, 0.25, 0.28, a); cr.fill()
+    cr.new_path(); cr.move_to(70, -50); cr.line_to(170, -200); cr.line_to(210, -200); cr.set_source_rgba(0.75, 0.75, 0.78, a); cr.set_line_width(9); cr.stroke()
+    for wx in (-60, 60):
+        cr.new_path(); cr.arc(wx, 0, 26, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+    cr.restore()
+
+def m_mower(cr, t, k, a=1.0):
+    """Overgrown yard, a lawnmower, and a garage with a red glow seeping out under the door."""
+    base = 1380
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.05, 0.12, 0.07, a); cr.fill()
+    gx, gw, gh = 380, 520, 360
+    cr.rectangle(gx - 40, base - gh - 50, gw + 80, gh + 50); cr.set_source_rgba(0.80, 0.77, 0.70, a); cr.fill()
+    cr.rectangle(gx, base - gh, gw, gh); cr.set_source_rgba(0.72, 0.70, 0.65, a); cr.fill()
+    for j in range(1, 8):
+        y = base - gh + j * gh / 8; cr.new_path(); cr.move_to(gx, y); cr.line_to(gx + gw, y); cr.set_source_rgba(0.55, 0.53, 0.50, a); cr.set_line_width(3); cr.stroke()
+    pr = 0.6 + 0.4 * math.sin(t * 2.5); sp = ease(k * 1.5)
+    cr.rectangle(gx, base - 12, gw, 12); cr.set_source_rgba(0.95, 0.10, 0.15, pr * a); cr.fill()
+    cr.save(); cr.translate(gx + gw / 2, base + 30); cr.scale(1, 0.18); cr.new_path(); cr.arc(0, 0, 60 + 260 * sp, 0, 2 * math.pi); cr.restore()
+    cr.set_source_rgba(0.60, 0.04, 0.08, 0.85 * a); cr.fill()
+    random.seed(21)
+    for i in range(70):  # untrimmed grass
+        gx2 = random.uniform(0, W); h = random.uniform(40, 120) * (1 if gx2 < gx - 30 or gx2 > gx + gw + 30 else 0.4)
+        sw = math.sin(t * 1.5 + i) * 8
+        cr.new_path(); cr.move_to(gx2, base + 40); cr.curve_to(gx2, base, gx2 + sw, base - h * 0.6, gx2 + sw * 2, base + 40 - h)
+        cr.set_source_rgba(0.12, 0.40, 0.18, a); cr.set_line_width(7); cr.stroke()
+    mower(cr, a, 190, base + 10, 1.1)
+
+def m_pool(cr, t, k, a=1.0):
+    """Backyard pool at night with ripples, a floating ring and a SWIMMING ONLY sign."""
+    base = 980
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.24, 0.22, 0.21, a); cr.fill()
+    rrect(cr, 110, 1040, 860, 380, 40); cr.set_source_rgba(0.85, 0.85, 0.82, a); cr.fill()
+    rrect(cr, 135, 1065, 810, 330, 30)
+    g = cairo.LinearGradient(0, 1065, 0, 1395); g.add_color_stop_rgba(0, 0.10, 0.75, 0.80, a); g.add_color_stop_rgba(1, 0.03, 0.35, 0.55, a); cr.set_source(g); cr.fill()
+    for i in range(6):
+        y = 1110 + i * 48; ph = t * 2 + i
+        cr.new_path()
+        for xx in range(160, 930, 20):
+            yy = y + math.sin(xx / 45 + ph) * 6; (cr.move_to if xx == 160 else cr.line_to)(xx, yy)
+        cr.set_source_rgba(1, 1, 1, 0.25 * a); cr.set_line_width(3); cr.stroke()
+    rx, ry = 640 + math.sin(t * 0.8) * 30, 1240 + math.sin(t * 1.3) * 8
+    cr.save(); cr.translate(rx, ry); cr.scale(1, 0.45)
+    cr.new_path(); cr.arc(0, 0, 70, 0, 2 * math.pi); cr.arc_negative(0, 0, 32, 2 * math.pi, 0); cr.set_source_rgba(*PINK, a); cr.fill()
+    cr.restore()
+    for lx in (180, 220):  # ladder
+        cr.new_path(); cr.move_to(lx, 1040); cr.curve_to(lx, 1000, lx + 40, 1000, lx + 40, 1040); cr.set_source_rgba(0.8, 0.82, 0.85, a); cr.set_line_width(8); cr.stroke()
+    sx = 830
+    cr.rectangle(sx - 6, 760, 12, 230); cr.set_source_rgba(0.9, 0.9, 0.9, a); cr.fill()
+    rrect(cr, sx - 150, 740, 300, 130, 12); cr.set_source_rgba(0.96, 0.96, 0.96, a); cr.fill_preserve(); cr.set_source_rgba(*RED, a); cr.set_line_width(8); cr.stroke()
+    text(cr, "SWIMMING", sx, 795, 44, RED, FONT, stroke=0, alpha=a)
+    text(cr, "ONLY", sx, 848, 44, RED, FONT, stroke=0, alpha=a)
+
+def m_container(cr, t, k, a=1.0):
+    """Construction site: padlocked shipping container, bolt cutters snap the lock, a noise meter over 50 dB."""
+    base = 1390
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.30, 0.22, 0.14, a); cr.fill()
+    cx, cy, cw, ch = 130, 960, 820, 430
+    cr.rectangle(cx, cy, cw, ch); cr.set_source_rgba(0.12, 0.38, 0.62, a); cr.fill()
+    for j in range(cx + 20, cx + cw, 34):
+        cr.rectangle(j, cy + 14, 14, ch - 28); cr.set_source_rgba(0.08, 0.28, 0.48, a); cr.fill()
+    for dx in (cx + cw / 2 - 6, cx + cw / 2 + 6):
+        cr.new_path(); cr.move_to(dx, cy); cr.line_to(dx, cy + ch); cr.set_source_rgba(*INK, a); cr.set_line_width(4); cr.stroke()
+    for bx in (cx + cw / 2 - 60, cx + cw / 2 + 60):
+        cr.new_path(); cr.move_to(bx, cy + 20); cr.line_to(bx, cy + ch - 20); cr.set_source_rgba(0.75, 0.75, 0.78, a); cr.set_line_width(10); cr.stroke()
+    lx, ly = cx + cw / 2, cy + 230; snap = ease((k - 0.3) * 4)
+    rrect(cr, lx - 34, ly + snap * 60, 68, 58, 8); cr.set_source_rgba(*ORANGE, a); cr.fill()
+    cr.new_path(); cr.arc(lx + snap * 20, ly + snap * 60, 24, math.pi, -0.3 if snap > 0.5 else 0); cr.set_source_rgba(*ORANGE, a); cr.set_line_width(9); cr.stroke()
+    ck = ease(k * 3) * (1 - snap * 0.6)  # bolt cutter jaws
+    cr.save(); cr.translate(lx + 40, ly - 30); cr.rotate(-0.7)
+    for sgn in (-1, 1):
+        cr.new_path(); cr.move_to(0, 0); cr.line_to(240, sgn * (14 + 20 * (1 - snap))); cr.set_source_rgba(0.85, 0.15, 0.15, ck * a); cr.set_line_width(16); cr.stroke()
+    cr.restore()
+    mx, my = 260, 830  # noise meter
+    rrect(cr, mx - 120, my - 90, 240, 170, 20); cr.set_source_rgba(*INK, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(5); cr.stroke()
+    lvl = 0.5 + 0.5 * abs(math.sin(t * 5)) * ease(k * 2)
+    for i in range(8):
+        on = i / 8 < lvl; c = RED if i >= 5 else TEAL
+        cr.rectangle(mx - 95 + i * 24, my + 40 - i * 12, 18, 12 + i * 12); cr.set_source_rgba(*c, (1 if on else 0.2) * a); cr.fill()
+    text(cr, "dB", mx + 70, my - 40, 40, WHITE, FONT, stroke=0, alpha=a)
+
+def m_notices(cr, t, k, a=1.0):
+    """Wall of pinned FINAL NOTICE flyers and four photo frames with red X marks."""
+    cr.save(); cr.translate(0, 50); _notices(cr, t, k, a); cr.restore()
+
+def _notices(cr, t, k, a):
+    x0, y0, w, h = 90, 760, 900, 620
+    cr.rectangle(x0, y0, w, h); cr.set_source_rgba(0.42, 0.36, 0.30, a); cr.fill()
+    flyers = [(210, 870, -0.06), (420, 850, 0.05), (660, 870, -0.04), (870, 860, 0.07), (300, 1260, 0.04), (780, 1265, -0.06)]
+    for i, (x, y, r) in enumerate(flyers):
+        kk = ease((k * 1.4 - i * 0.08) * 4)
+        if kk <= 0: continue
+        cr.save(); cr.translate(x, y); cr.rotate(r)
+        cr.rectangle(-85, -100, 170, 200); cr.set_source_rgba(*CHIFFON, kk * a); cr.fill()
+        text(cr, "FINAL", 0, -50, 34, RED, FONT, stroke=0, alpha=kk * a); text(cr, "NOTICE", 0, -14, 34, RED, FONT, stroke=0, alpha=kk * a)
+        for j in range(4):
+            cr.rectangle(-60, 20 + j * 20, 120 - (j % 2) * 30, 8); cr.set_source_rgba(*INK, 0.35 * kk * a); cr.fill()
+        cr.restore(); pin(cr, x, y - 92, kk * a)
+    for i, x in enumerate((210, 420, 660, 870)):
+        y = 1070; kk = ease((k * 1.4 - 0.4 - i * 0.1) * 4)
+        if kk <= 0: continue
+        cr.rectangle(x - 80, y - 75, 160, 150); cr.set_source_rgba(0.95, 0.95, 0.95, kk * a); cr.fill()
+        cr.rectangle(x - 68, y - 63, 136, 110); cr.set_source_rgba(0.20, 0.28, 0.36, kk * a); cr.fill()
+        cr.new_path(); cr.arc(x, y - 22, 22, 0, 2 * math.pi); cr.set_source_rgba(0.08, 0.12, 0.16, kk * a); cr.fill()
+        cr.new_path(); cr.arc(x, y + 40, 40, math.pi, 0); cr.fill()
+        cr.new_path(); cr.move_to(x - 60, y - 55); cr.line_to(x + 60, y + 40); cr.move_to(x + 60, y - 55); cr.line_to(x - 60, y + 40)
+        cr.set_source_rgba(*RED, kk * a); cr.set_line_width(9); cr.stroke()
+        pin(cr, x, y - 68, kk * a)
+
+def m_spray(cr, t, k, a=1.0):
+    """Pepper spray can hissing an orange cloud across the frame, a kitchen knife glinting behind it."""
+    cx, cy = 220, 1130
+    rrect(cr, cx - 55, cy - 120, 110, 260, 20); cr.set_source_rgba(0.85, 0.12, 0.15, a); cr.fill()
+    rrect(cr, cx - 40, cy - 165, 80, 50, 8); cr.set_source_rgba(0.20, 0.20, 0.22, a); cr.fill()
+    rrect(cr, cx - 45, cy - 40, 90, 80, 8); cr.set_source_rgba(0.96, 0.96, 0.96, a); cr.fill()
+    text(cr, "PEPPER", cx, cy + 8, 22, RED, FONT, stroke=0, alpha=a)
+    sp = ease(k * 2.5)
+    random.seed(33)
+    for i in range(46):
+        u = random.random(); d = (u * 700 + t * 120) % 700 * sp
+        px = cx + 40 + d; py = cy - 150 + math.sin(i * 1.7) * d * 0.25; r = 14 + d * 0.12
+        cr.new_path(); cr.arc(px, py, r, 0, 2 * math.pi); cr.set_source_rgba(1.0, 0.55, 0.15, 0.22 * a * (1 - d / 760)); cr.fill()
+    kk = ease((k - 0.45) * 3)
+    if kk > 0:
+        cr.save(); cr.translate(760, 1220 - 60 * kk); cr.rotate(-0.9)
+        rrect(cr, -30, 0, 60, 170, 12); cr.set_source_rgba(0.18, 0.12, 0.08, kk * a); cr.fill()
+        cr.new_path(); cr.move_to(-28, 0); cr.line_to(-28, -300); cr.curve_to(-10, -330, 20, -320, 30, -290); cr.line_to(30, 0); cr.close_path()
+        cr.set_source_rgba(0.82, 0.85, 0.88, kk * a); cr.fill()
+        gl = max(0.0, math.sin(t * 3)) ** 8
+        cr.new_path(); cr.arc(10, -250, 24, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 1, gl * kk * a); cr.fill()
+        cr.restore()
+
+def m_dirtbike(cr, t, k, a=1.0):
+    """Generic dirt bike rolling out of a dark garage (original drawing)."""
+    base = 1370
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.06, 0.09, 0.08, a); cr.fill()
+    cr.rectangle(140, 900, 800, base - 900); cr.set_source_rgba(0.03, 0.04, 0.05, a); cr.fill()
+    g = cairo.LinearGradient(0, 900, 0, base); g.add_color_stop_rgba(0, 1, 0.85, 0.55, 0.05 * a); g.add_color_stop_rgba(1, 1, 0.85, 0.55, 0.30 * a)
+    cr.rectangle(140, 900, 800, base - 900); cr.set_source(g); cr.fill()
+    cr.rectangle(140, 900, 800, 90); cr.set_source_rgba(0.75, 0.72, 0.66, a); cr.fill()
+    bx = 540 + (1 - ease(k * 2)) * -300
+    cr.save(); cr.translate(bx, base - 75)
+    for wx in (-170, 170):
+        cr.new_path(); cr.arc(wx, 0, 75, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.set_line_width(26); cr.stroke()
+        cr.new_path(); cr.arc(wx, 0, 14, 0, 2 * math.pi); cr.set_source_rgba(0.7, 0.7, 0.72, a); cr.fill()
+    cr.set_source_rgba(0.70, 0.72, 0.75, a); cr.set_line_width(12)
+    cr.new_path(); cr.move_to(-170, 0); cr.line_to(-40, -110); cr.line_to(60, -110); cr.line_to(170, 0); cr.stroke()
+    cr.new_path(); cr.move_to(170, 0); cr.line_to(120, -190); cr.stroke()
+    cr.new_path(); cr.move_to(-150, -150); cr.line_to(40, -150); cr.line_to(70, -110); cr.line_to(-60, -100); cr.close_path(); cr.set_source_rgba(*ORANGE, a); cr.fill()
+    rrect(cr, -190, -175, 170, 34, 12); cr.set_source_rgba(0.12, 0.12, 0.14, a); cr.fill()
+    cr.new_path(); cr.move_to(90, -200); cr.line_to(150, -200); cr.set_source_rgba(0.12, 0.12, 0.14, a); cr.set_line_width(12); cr.stroke()
+    cr.new_path(); cr.move_to(140, -170); cr.line_to(220, -140); cr.line_to(200, -90); cr.close_path(); cr.set_source_rgba(*TEAL, a); cr.fill()
+    cr.restore()
+
+MOTIFS.update({"hoa_notice": m_hoa_notice, "lakehood": m_lakehood, "paintwall": m_paintwall, "mower": m_mower, "pool": m_pool,
+               "container": m_container, "notices": m_notices, "spray": m_spray, "dirtbike": m_dirtbike})
 
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):

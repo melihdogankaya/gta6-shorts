@@ -1,0 +1,19 @@
+{
+  "slug": "2026-12-31-hoa-killer",
+  "theme": "night",
+  "voice": "am_michael",
+  "speed": 1.1,
+  "highlight": ["homeowners", "association", "hoa", "murdering", "neighbors", "lake", "bonner", "waning", "sands", "midnight", "bodies", "body", "white", "rule", "garden", "garage", "blood", "lawnmower", "pool", "pools", "swimming", "fourth", "padlocked", "container", "noise", "decibels", "northwest", "notices", "photos", "notebook", "pepper", "spray", "knife", "dirt", "bike", "serial", "killer", "part"],
+  "scenes": [
+    {"text": "In GTA 6, a homeowners association is murdering its own neighbors.", "type": "hook", "title": "GTA 6", "subtitle": "THE HOA SERIAL KILLER", "pill": "4 NEIGHBORS DEAD", "motif": "hoa_notice", "motif_alpha": 1.0},
+    {"text": "Drive to Lake Bonner in Waning Sands after midnight. No marker. Just bodies.", "type": "bigtext", "big": "LAKE BONNER", "small": "WANING SANDS · AFTER MIDNIGHT", "size": 150, "color": "teal", "motif": "lakehood", "motif_alpha": 1.0},
+    {"text": "Body one: a wall painted the wrong white. HOA rule 3.3.3.", "say": "Body one: a wall painted the wrong white. H O A rule three point three point three.", "type": "bigtext", "big": "RULE 3.3.3", "small": "WALLS: APPROVED WHITE ONLY", "size": 170, "color": "orange", "motif": "paintwall", "motif_alpha": 1.0},
+    {"text": "Body two: an untrimmed garden, and a garage leaking blood beside a lawnmower.", "type": "bigtext", "big": "RULE 3.3.1", "small": "GARDENS: KEEP THEM TRIMMED", "size": 170, "color": "orange", "motif": "mower", "motif_alpha": 1.0},
+    {"text": "Body three, at the pool. Rule 7.2.6: pools are for swimming only.", "say": "Body three, at the pool. Rule seven point two point six: pools are for swimming only.", "type": "bigtext", "big": "RULE 7.2.6", "small": "POOLS: SWIMMING ONLY", "size": 170, "color": "orange", "motif": "pool", "motif_alpha": 1.0},
+    {"text": "Check all three, and a fourth appears, padlocked in a shipping container. Crime: noise over 50 decibels.", "type": "counter", "from": 0, "to": 50, "unit": " dB", "label": "NOISE LIMIT · BODY FOUR", "motif": "container", "motif_alpha": 1.0},
+    {"text": "The trail ends at the northwest end of the street: final notices and victim photos on her wall.", "type": "reveal", "items": [{"text": "NORTHWEST HOUSE", "color": "teal"}, {"text": "FINAL NOTICES", "color": "white"}, {"text": "VICTIM PHOTOS", "color": "pink"}], "size": 96, "motif": "notices", "motif_alpha": 1.0},
+    {"text": "Grab her HOA notebook, and she strikes. Pepper spray, then a knife.", "say": "Grab her H O A notebook, and she strikes. Pepper spray, then a knife.", "type": "bigtext", "big": "AMBUSH!", "small": "PEPPER SPRAY, THEN A KNIFE", "size": 190, "color": "pink", "motif": "spray", "motif_alpha": 1.0, "dark": true},
+    {"text": "Beat her, and her dirt bike is yours. But she's not Leonida's only serial killer.", "type": "bigtext", "big": "NOT THE ONLY ONE", "small": "LEONIDA HAS ANOTHER KILLER", "size": 120, "color": "pink", "motif": "dirtbike", "motif_alpha": 1.0},
+    {"text": "Follow for Part 2.", "type": "cta", "big": "PART 2", "button": "FOLLOW", "motif": "lakehood", "motif_alpha": 0.5}
+  ]
+}
