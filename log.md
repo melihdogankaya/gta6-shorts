@@ -14,4 +14,4 @@
 | 2026-12-31 | Lake Bonner HOA serial killer (Waning Sands, after midnight): 4 bodies tied to HOA rules (3.3.3 wall white, 3.3.1 garden, 7.2.6 pools swimming only, noise over 50 dB in padlocked shipping container), northwest house with final notices + victim photos, notebook triggers pepper spray + knife ambush, dirt bike reward; Part 2 tease = Port Gellhorn serial killer | specs/2026-12-31-hoa-killer.json | https://www.youtube.com/watch?v=h2j0h7hiKEs | - |
 
 ## Ready, waiting for approval
-(none)
+- 2027-01-01 Port Gellhorn serial killer (Part 2 of HOA killer): Starlet Motel missing tourist posters, warehouse lockers across from Moses' garage, Susanne Keeble (pink car trunk, junkyard), Donald Miller (sunken car by Wild Hog Point), Patrick Murray (trailer floorboards), tip line = killer Alvan, locker 4 photo of Jason and Lucia, mine if alone, secret 4th victim Zach (Chapter 4, Ferris wheel) - specs/2027-01-01-port-gellhorn-killer.json - title: You Call GTA 6's Tip Line. The Killer Picks Up. #shorts - waiting for approval

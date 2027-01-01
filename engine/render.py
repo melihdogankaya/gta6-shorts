@@ -1673,6 +1673,227 @@ def m_dirtbike(cr, t, k, a=1.0):
 MOTIFS.update({"hoa_notice": m_hoa_notice, "lakehood": m_lakehood, "paintwall": m_paintwall, "mower": m_mower, "pool": m_pool,
                "container": m_container, "notices": m_notices, "spray": m_spray, "dirtbike": m_dirtbike})
 
+# ---- Port Gellhorn missing tourists motifs (original drawings, nothing graphic) ----
+def silhouette(cr, x, y, s, c, a):
+    cr.new_path(); cr.arc(x, y - 30 * s, 24 * s, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.arc(x, y + 34 * s, 44 * s, math.pi, 0); cr.close_path(); cr.fill()
+
+def m_tipline(cr, t, k, a=1.0):
+    """Smartphone ringing: KELLY COUNTY TIP LINE calling, pulsing rings, a red dot."""
+    sh = math.sin(t * 40) * 6 * (math.sin(t * 3) > 0.2)
+    cr.save(); cr.translate(540 + sh, 1090 + (1 - ease(k * 3)) * 400); cr.rotate(-0.05)
+    for i in range(3):
+        r = 280 + ((t * 160 + i * 110) % 330)
+        cr.new_path(); cr.arc(0, 0, r, 0, 2 * math.pi); cr.set_source_rgba(*TEAL, 0.35 * a * (1 - (r - 280) / 330)); cr.set_line_width(6); cr.stroke()
+    rrect(cr, -190, -330, 380, 660, 46); cr.set_source_rgba(0.08, 0.08, 0.10, a); cr.fill()
+    rrect(cr, -170, -300, 340, 600, 30); cr.set_source_rgba(0.03, 0.10, 0.16, a); cr.fill()
+    text(cr, "INCOMING CALL", 0, -210, 32, TEAL, FONT, stroke=0, alpha=a)
+    cr.new_path(); cr.arc(0, -90, 66, 0, 2 * math.pi); cr.set_source_rgba(0.20, 0.26, 0.32, a); cr.fill()
+    text(cr, "?", 0, -62, 80, WHITE, FONT, stroke=0, alpha=a)
+    text(cr, "KELLY COUNTY", 0, 40, 40, WHITE, FONT, stroke=0, alpha=a)
+    text(cr, "TIP LINE", 0, 92, 48, ORANGE, FONT, stroke=0, alpha=a)
+    for x, c in ((-80, RED), (80, (0.15, 0.75, 0.35))):
+        cr.new_path(); cr.arc(x, 210, 42, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.fill()
+    cr.restore()
+
+def m_motel(cr, t, k, a=1.0):
+    """Roadside motel at night with a flickering MOTEL sign and a board of MISSING posters."""
+    base = 1390
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.10, 0.10, 0.12, a); cr.fill()
+    cr.rectangle(60, 1010, 960, base - 1010); cr.set_source_rgba(0.55, 0.42, 0.38, a); cr.fill()
+    cr.rectangle(40, 990, 1000, 34); cr.set_source_rgba(0.30, 0.20, 0.22, a); cr.fill()
+    for i in range(7):
+        x = 95 + i * 135
+        cr.rectangle(x, 1160, 70, base - 1160); cr.set_source_rgba(0.18, 0.28, 0.36, a); cr.fill()
+        text(cr, str(i + 1), x + 35, 1200, 30, BONE, FONT, stroke=0, alpha=a)
+        on = 1 if (i * 3 + int(t * 2)) % 5 else 0.3
+        cr.rectangle(x - 45, 1060, 40, 50); cr.set_source_rgba(1, 0.82, 0.45, on * 0.85 * a); cr.fill()
+    fl = 1 if math.sin(t * 13) > -0.7 else 0.25
+    rrect(cr, 640, 790, 340, 130, 16); cr.set_source_rgba(0.05, 0.05, 0.08, a); cr.fill_preserve(); cr.set_source_rgba(*PINK, fl * a); cr.set_line_width(6); cr.stroke()
+    text(cr, "MOTEL", 810, 880, 82, PINK, FONT, stroke=0, alpha=fl * a)
+    cr.rectangle(800, 920, 20, 70); cr.set_source_rgba(0.25, 0.25, 0.28, a); cr.fill()
+    bx, by = 90, 760  # poster board
+    cr.rectangle(bx, by, 480, 260); cr.set_source_rgba(0.42, 0.33, 0.24, a); cr.fill()
+    for i in range(3):
+        kk = ease((k * 1.5 - i * 0.15) * 4)
+        if kk <= 0: continue
+        px = bx + 85 + i * 155; py = by + 130
+        cr.save(); cr.translate(px, py); cr.rotate((-0.06, 0.05, -0.03)[i])
+        cr.rectangle(-65, -100, 130, 200); cr.set_source_rgba(0.96, 0.95, 0.90, kk * a); cr.fill()
+        text(cr, "MISSING", 0, -68, 26, RED, FONT, stroke=0, alpha=kk * a)
+        cr.rectangle(-45, -55, 90, 90); cr.set_source_rgba(0.55, 0.60, 0.65, kk * a); cr.fill()
+        silhouette(cr, 0, -5, 0.8, (0.15, 0.18, 0.22), kk * a)
+        text(cr, "?", 0, 80, 40, INK, FONT, stroke=0, alpha=kk * a)
+        cr.restore(); pin(cr, px, py - 95, kk * a)
+
+def _locker(cr, x, y, w, h, openk, a, photo=True, couple=False, glow=0.0):
+    cr.rectangle(x, y, w, h); cr.set_source_rgba(0.05, 0.05, 0.06, a); cr.fill()
+    if photo:
+        fx, fy = x + w / 2, y + h * 0.35
+        cr.rectangle(fx - 70, fy - 80, 140, 160); cr.set_source_rgba(0.75, 0.62, 0.35, a); cr.fill()
+        cr.rectangle(fx - 56, fy - 66, 112, 132); cr.set_source_rgba(0.55, 0.58, 0.62, a); cr.fill()
+        if couple:
+            silhouette(cr, fx - 24, fy + 10, 0.8, (0.12, 0.14, 0.18), a); silhouette(cr, fx + 26, fy + 14, 0.72, (0.12, 0.14, 0.18), a)
+        else:
+            silhouette(cr, fx, fy + 10, 0.9, (0.12, 0.14, 0.18), a)
+        if glow:
+            cr.new_path(); cr.arc(fx, fy, 95 + 8 * math.sin(glow * 6), 0, 2 * math.pi); cr.set_source_rgba(*RED, 0.9 * a); cr.set_line_width(8); cr.stroke()
+    cr.rectangle(x + 20, y + h * 0.7, w - 40, 14); cr.set_source_rgba(0.25, 0.25, 0.28, a); cr.fill()
+    dw = w * (1 - 0.85 * openk)  # door swings open to the left
+    cr.rectangle(x, y, dw, h); cr.set_source_rgba(0.30, 0.38, 0.40, a); cr.fill()
+    if dw > 30:
+        for j in range(4):
+            cr.rectangle(x + dw * 0.2, y + 30 + j * 22, dw * 0.6, 8); cr.set_source_rgba(0.12, 0.15, 0.16, a); cr.fill()
+        cr.rectangle(x + dw - 24, y + h / 2 - 30, 10, 60); cr.set_source_rgba(0.70, 0.72, 0.74, a); cr.fill()
+
+def m_lockers(cr, t, k, a=1.0):
+    """Red-lit warehouse room: a row of lockers swinging open on pinned victim photos, the fourth stays shut."""
+    cr.rectangle(0, 740, W, 700); cr.set_source_rgba(0.16, 0.02, 0.04, 0.8 * a); cr.fill()
+    bulb = 0.6 + 0.4 * (math.sin(t * 9) > -0.5)
+    g = cairo.RadialGradient(540, 760, 20, 540, 760, 700); g.add_color_stop_rgba(0, 1, 0.15, 0.15, 0.45 * bulb * a); g.add_color_stop_rgba(1, 1, 0.15, 0.15, 0)
+    cr.set_source(g); cr.rectangle(0, 740, W, 700); cr.fill()
+    for i in range(4):
+        op = ease((k * 1.5 - i * 0.2) * 3) if i < 3 else 0
+        _locker(cr, 90 + i * 230, 860, 210, 520, op, a)
+    cr.new_path(); cr.move_to(540, 740); cr.line_to(540, 790); cr.set_source_rgba(0.3, 0.3, 0.3, a); cr.set_line_width(4); cr.stroke()
+    cr.new_path(); cr.arc(540, 805, 18, 0, 2 * math.pi); cr.set_source_rgba(1, 0.3, 0.3, bulb * a); cr.fill()
+
+def m_locker4(cr, t, k, a=1.0):
+    """Close-up: the fourth locker creaks open on a framed photo of two people, circled in red."""
+    cr.rectangle(0, 740, W, 700); cr.set_source_rgba(0.16, 0.02, 0.04, 0.85 * a); cr.fill()
+    op = ease(k * 2.2)
+    cr.save(); cr.translate(540, 1100); cr.scale(1.5, 1.5)
+    _locker(cr, -140, -230, 280, 460, op, a, couple=True, glow=t if op > 0.8 else 0.0)
+    cr.restore()
+    text(cr, "4", 540 - 250, 880, 90, RED, FONT, stroke=8, alpha=a)
+
+def m_pinkcar(cr, t, k, a=1.0):
+    """Junkyard at dusk: grey wrecks stacked behind a fence, one pink car with its trunk popping open, chains inside."""
+    base = 1380
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.22, 0.18, 0.14, a); cr.fill()
+    for i, (x, y, w) in enumerate(((60, 1050, 300), (330, 1000, 330), (680, 1040, 320), (120, 930, 260), (720, 930, 260))):
+        rrect(cr, x, y, w, 90, 20); cr.set_source_rgba(0.30 + 0.05 * (i % 2), 0.32, 0.34, a); cr.fill()
+    cx, cy = 540, 1290
+    lid = ease((k - 0.3) * 3)
+    rrect(cr, cx - 330, cy - 90, 660, 130, 30); cr.set_source_rgba(1.0, 0.45, 0.70, a); cr.fill()
+    cr.new_path(); cr.move_to(cx - 220, cy - 90); cr.line_to(cx - 150, cy - 180); cr.line_to(cx + 120, cy - 180); cr.line_to(cx + 190, cy - 90); cr.close_path(); cr.set_source_rgba(0.95, 0.40, 0.65, a); cr.fill()
+    cr.new_path(); cr.move_to(cx - 190, cy - 95); cr.line_to(cx - 140, cy - 165); cr.line_to(cx + 110, cy - 165); cr.line_to(cx + 160, cy - 95); cr.close_path(); cr.set_source_rgba(0.12, 0.16, 0.22, a); cr.fill()
+    for wx in (cx - 200, cx + 200):
+        cr.new_path(); cr.arc(wx, cy + 40, 52, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+    rrect(cr, cx + 235, cy - 20, 170, 56, 8); cr.set_source_rgba(0.96, 0.96, 0.92, a); cr.fill()  # plate on the rear
+    text(cr, "PRTYGRL", cx + 320, cy + 22, 34, INK, FONT, stroke=0, alpha=a)
+    cr.save(); cr.translate(cx + 190, cy - 90); cr.rotate(-1.1 * lid)  # trunk lid
+    rrect(cr, 0, -14, 140, 28, 8); cr.set_source_rgba(1.0, 0.45, 0.70, a); cr.fill(); cr.restore()
+    if lid > 0.3:
+        for j in range(5):
+            cr.new_path(); cr.arc(cx + 240 + j * 26, cy - 100 + math.sin(j + t * 2) * 4, 11, 0, 2 * math.pi); cr.set_source_rgba(0.72, 0.74, 0.78, lid * a); cr.set_line_width(6); cr.stroke()
+    for x in range(0, W, 46):  # chain-link fence top
+        cr.new_path(); cr.move_to(x, 860); cr.line_to(x + 23, 890); cr.line_to(x + 46, 860); cr.set_source_rgba(0.6, 0.62, 0.65, 0.6 * a); cr.set_line_width(3); cr.stroke()
+    cr.new_path(); cr.move_to(0, 875); cr.line_to(W, 875); cr.set_source_rgba(0.6, 0.62, 0.65, 0.6 * a); cr.set_line_width(5); cr.stroke()
+
+def m_body23(cr, t, k, a=1.0):
+    """Split panel: car roof sinking in dark water (2) and a trailer with a floorboard prised up (3)."""
+    cr.save(); cr.rectangle(60, 760, 470, 620); cr.clip()
+    cr.rectangle(60, 760, 470, 620); cr.set_source_rgba(0.05, 0.12, 0.18, a); cr.fill()
+    cr.new_path(); cr.move_to(140, 1040); cr.curve_to(170, 940, 230, 880, 250, 820); cr.set_source_rgba(0.10, 0.08, 0.07, a); cr.set_line_width(18); cr.stroke()
+    cr.new_path(); cr.move_to(230, 880); cr.line_to(320, 840); cr.set_line_width(9); cr.stroke()
+    wy = 1060
+    sink = 20 * ease(k * 2)
+    cr.new_path(); cr.move_to(170, wy + 30 + sink); cr.line_to(220, wy - 40 + sink); cr.line_to(400, wy - 40 + sink); cr.line_to(450, wy + 30 + sink); cr.close_path(); cr.set_source_rgba(0.55, 0.58, 0.62, a); cr.fill()
+    cr.rectangle(240, wy - 26 + sink, 70, 40); cr.rectangle(325, wy - 26 + sink, 60, 40); cr.set_source_rgba(0.10, 0.16, 0.22, a); cr.fill()
+    cr.rectangle(60, wy, 470, 380); cr.set_source_rgba(0.04, 0.22, 0.28, 0.85 * a); cr.fill()
+    for i in range(5):
+        y = wy + 10 + i * 30; cr.new_path(); cr.move_to(90 + (t * 30 + i * 60) % 80, y); cr.line_to(300 + (t * 30 + i * 60) % 80, y); cr.set_source_rgba(1, 1, 1, 0.15 * a); cr.set_line_width(3); cr.stroke()
+    for i in range(6):
+        by = wy + 260 - ((t * 60 + i * 50) % 260)
+        cr.new_path(); cr.arc(300 + math.sin(t + i) * 30, by, 7, 0, 2 * math.pi); cr.set_source_rgba(0.8, 0.97, 1, 0.6 * a); cr.set_line_width(2); cr.stroke()
+    text(cr, "2", 110, 840, 80, ORANGE, FONT, stroke=8, alpha=a)
+    cr.restore()
+    cr.save(); cr.rectangle(550, 760, 470, 620); cr.clip()
+    cr.rectangle(550, 760, 470, 620); cr.set_source_rgba(0.08, 0.07, 0.10, a); cr.fill()
+    rrect(cr, 590, 880, 400, 250, 40); cr.set_source_rgba(0.35, 0.55, 0.75, a); cr.fill()
+    cr.rectangle(590, 990, 400, 20); cr.set_source_rgba(0.85, 0.85, 0.85, a); cr.fill()
+    cr.rectangle(640, 920, 90, 60); cr.set_source_rgba(1, 0.85, 0.5, 0.6 * a); cr.fill()
+    cr.rectangle(850, 940, 80, 190); cr.set_source_rgba(0.15, 0.22, 0.30, a); cr.fill()
+    fy = 1240
+    for j in range(8):  # floorboards
+        x = 570 + j * 56; lift = ease((k - 0.3) * 3) if j == 3 else 0
+        cr.save(); cr.translate(x, fy); cr.rotate(-0.5 * lift); cr.translate(0, -50 * lift)
+        cr.rectangle(0, 0, 50, 120); cr.set_source_rgba(0.50, 0.36, 0.24, a); cr.fill(); cr.restore()
+    if ease((k - 0.3) * 3) > 0.5:
+        cr.rectangle(570 + 3 * 56, fy, 50, 120); cr.set_source_rgba(0.02, 0.02, 0.03, a); cr.fill()
+        text(cr, "?", 570 + 3 * 56 + 25, fy + 80, 50, RED, FONT, stroke=0, alpha=a)
+    text(cr, "3", 980, 840, 80, ORANGE, FONT, stroke=8, alpha=a)
+    cr.restore()
+
+def m_mine(cr, t, k, a=1.0):
+    """Abandoned mine mouth in a hillside: timber frame, rails, swinging lantern, rocks sliding off a boarded pit."""
+    base = 1390
+    cr.new_path(); cr.move_to(0, 900); cr.curve_to(300, 720, 700, 700, W, 880); cr.line_to(W, base); cr.line_to(0, base); cr.close_path()
+    cr.set_source_rgba(0.24, 0.18, 0.14, a); cr.fill()
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.14, 0.11, 0.09, a); cr.fill()
+    cr.new_path(); cr.move_to(380, base - 60); cr.line_to(380, 980); cr.curve_to(380, 900, 700, 900, 700, 980); cr.line_to(700, base - 60); cr.close_path()
+    cr.set_source_rgba(0.01, 0.01, 0.02, a); cr.fill()
+    for x in (360, 700):
+        cr.rectangle(x, 950, 30, base - 1010); cr.set_source_rgba(0.42, 0.28, 0.16, a); cr.fill()
+    cr.rectangle(340, 930, 400, 34); cr.set_source_rgba(0.42, 0.28, 0.16, a); cr.fill()
+    for i in range(2):
+        cr.new_path(); cr.move_to(470 + i * 140, base - 60); cr.line_to(300 + i * 480, H - 380); cr.set_source_rgba(0.55, 0.55, 0.58, a); cr.set_line_width(8); cr.stroke()
+    sw = math.sin(t * 2) * 0.3
+    cr.save(); cr.translate(540, 964); cr.rotate(sw)
+    cr.new_path(); cr.move_to(0, 0); cr.line_to(0, 60); cr.set_source_rgba(0.3, 0.3, 0.3, a); cr.set_line_width(4); cr.stroke()
+    fl = 0.7 + 0.3 * math.sin(t * 17)
+    g = cairo.RadialGradient(0, 85, 5, 0, 85, 160); g.add_color_stop_rgba(0, 1, 0.75, 0.35, 0.5 * fl * a); g.add_color_stop_rgba(1, 1, 0.75, 0.35, 0)
+    cr.set_source(g); cr.arc(0, 85, 160, 0, 2 * math.pi); cr.fill()
+    rrect(cr, -18, 62, 36, 46, 8); cr.set_source_rgba(1, 0.8, 0.4, fl * a); cr.fill()
+    cr.restore()
+    px, py = 180, 1300  # boarded pit with rocks
+    for j in range(4):
+        cr.rectangle(px - 120 + j * 62, py - 20, 56, 40); cr.set_source_rgba(0.45, 0.32, 0.20, a); cr.fill()
+    random.seed(44); slide = ease((k - 0.35) * 2.5)
+    for i in range(7):
+        rx = px - 100 + random.uniform(0, 200); ry = py - 40 - random.uniform(0, 50); r = random.uniform(22, 36)
+        dx = (rx - px) * 2.5 * slide; dy = 60 * slide
+        cr.new_path(); cr.arc(rx + dx, ry + dy, r, 0, 2 * math.pi); cr.set_source_rgba(0.40, 0.38, 0.36, a); cr.fill()
+    if slide > 0.6:
+        pr = 0.5 + 0.5 * math.sin(t * 6)
+        cr.new_path(); cr.arc(px, py, 150, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.6 * pr * a); cr.set_line_width(6); cr.stroke()
+
+def m_ferris(cr, t, k, a=1.0):
+    """Abandoned fairground Ferris wheel overgrown with vines, behind a red fence; the lowest cabin glows."""
+    cx, cy, R = 540, 985, 285
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.06, 0.08, 0.07, a); cr.fill()
+    for sx in (-1, 1):
+        cr.new_path(); cr.move_to(cx, cy); cr.line_to(cx + sx * 220, base); cr.set_source_rgba(0.35, 0.38, 0.42, a); cr.set_line_width(16); cr.stroke()
+    rot = 0.08 * math.sin(t * 0.7) * ease(k * 2)
+    cr.new_path(); cr.arc(cx, cy, R, 0, 2 * math.pi); cr.set_source_rgba(0.55, 0.58, 0.62, a); cr.set_line_width(10); cr.stroke()
+    cr.new_path(); cr.arc(cx, cy, R - 40, 0, 2 * math.pi); cr.set_line_width(4); cr.stroke()
+    n = 10
+    for i in range(n):
+        ang = rot + i * 2 * math.pi / n
+        ex, ey = cx + math.cos(ang) * R, cy + math.sin(ang) * R
+        cr.new_path(); cr.move_to(cx, cy); cr.line_to(ex, ey); cr.set_source_rgba(0.50, 0.53, 0.57, a); cr.set_line_width(5); cr.stroke()
+        low = i == 2  # the one nearest the bottom (angle ~ pi/2 * 0.8)
+        cr.new_path(); cr.move_to(ex, ey); cr.line_to(ex, ey + 30); cr.set_line_width(4); cr.stroke()
+        glow = (0.55 + 0.45 * math.sin(t * 4)) if low and k > 0.35 else 0
+        rrect(cr, ex - 38, ey + 28, 76, 64, 14); cr.set_source_rgba(*((1.0, 0.35, 0.60) if glow else (0.30, 0.42, 0.40)), (0.5 + 0.5 * glow if glow else 1) * a); cr.fill()
+        if low and glow:
+            text(cr, "?", ex, ey + 80, 44, WHITE, FONT, stroke=0, alpha=a)
+    cr.new_path(); cr.arc(cx, cy, 24, 0, 2 * math.pi); cr.set_source_rgba(0.35, 0.38, 0.42, a); cr.fill()
+    random.seed(55)
+    for i in range(14):  # vines
+        ang = random.uniform(0, 2 * math.pi); r0 = R + random.uniform(-10, 10)
+        x0, y0 = cx + math.cos(ang) * r0, cy + math.sin(ang) * r0
+        cr.new_path(); cr.move_to(x0, y0); cr.curve_to(x0 + 20, y0 + 40, x0 - 20, y0 + 80, x0 + 5, y0 + 120 + math.sin(t + i) * 6)
+        cr.set_source_rgba(0.15, 0.45, 0.20, a); cr.set_line_width(7); cr.stroke()
+    for x in range(40, W, 60):  # red fence
+        cr.rectangle(x, base - 60, 12, 60); cr.set_source_rgba(*RED, a); cr.fill()
+    cr.rectangle(0, base - 52, W, 10); cr.rectangle(0, base - 20, W, 10); cr.set_source_rgba(*RED, a); cr.fill()
+
+MOTIFS.update({"tipline": m_tipline, "motel": m_motel, "lockers": m_lockers, "locker4": m_locker4, "pinkcar": m_pinkcar,
+               "body23": m_body23, "mine": m_mine, "ferris": m_ferris})
+
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
     text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)

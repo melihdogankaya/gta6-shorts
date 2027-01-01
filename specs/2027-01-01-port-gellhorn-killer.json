@@ -1,0 +1,19 @@
+{
+  "slug": "2027-01-01-port-gellhorn-killer",
+  "theme": "night",
+  "voice": "am_michael",
+  "speed": 1.1,
+  "highlight": ["tip", "line", "killer", "starlet", "motel", "port", "gellhorn", "gellhorn's", "missing", "tourist", "warehouse", "moses'", "lockers", "victim", "photos", "susanne", "keeble", "pink", "trunk", "donald", "miller", "sunken", "wild", "hog", "point", "patrick", "murray", "trailer", "floorboards", "warehouse", "fourth", "jason", "lucia", "alvan", "alone", "buries", "mine", "chapter", "ferris", "wheel", "four", "zach", "neighbor"],
+  "scenes": [
+    {"text": "In GTA 6, the tip line you report bodies to is run by the killer.", "type": "hook", "title": "GTA 6", "subtitle": "THE PORT GELLHORN KILLER", "pill": "PART 2", "motif": "tipline", "motif_alpha": 1.0},
+    {"text": "It starts with missing tourist posters at Port Gellhorn's Starlet Motel.", "type": "bigtext", "big": "STARLET MOTEL", "small": "PORT GELLHORN · MISSING TOURISTS", "size": 140, "color": "teal", "motif": "motel", "motif_alpha": 1.0},
+    {"text": "A warehouse across from Moses' garage hides lockers full of victim photos.", "type": "bigtext", "big": "THE LOCKERS", "small": "ONE PHOTO PER VICTIM", "size": 150, "color": "pink", "motif": "lockers", "motif_alpha": 1.0},
+    {"text": "Body one: Susanne Keeble, in the trunk of a pink car.", "type": "bigtext", "big": "BODY 1", "small": "JUNKYARD · PINK CAR TRUNK", "size": 180, "color": "orange", "motif": "pinkcar", "motif_alpha": 1.0},
+    {"text": "Body two: Donald Miller, in a sunken car by Wild Hog Point. Body three: Patrick Murray, under trailer floorboards.", "type": "reveal", "items": [{"text": "BODY 2 · SUNKEN CAR", "color": "orange"}, {"text": "BODY 3 · UNDER THE FLOOR", "color": "orange"}], "size": 80, "motif": "body23", "motif_alpha": 1.0},
+    {"text": "Report them, and the tip line asks to meet you back at the warehouse.", "type": "bigtext", "big": "MEET ME", "small": "BACK AT THE WAREHOUSE", "size": 180, "color": "teal", "motif": "tipline", "motif_alpha": 1.0},
+    {"text": "A fourth locker opens. Inside: a photo of Jason and Lucia.", "type": "bigtext", "big": "YOU'RE NEXT", "small": "LOCKER 4 · A PHOTO OF YOU", "size": 160, "color": "pink", "motif": "locker4", "motif_alpha": 1.0, "dark": true},
+    {"text": "The caller, Alvan, is the killer. Go alone, and he buries you in a mine.", "type": "bigtext", "big": "ALVAN", "small": "THE KILLER RUNS THE TIP LINE", "size": 190, "color": "pink", "motif": "mine", "motif_alpha": 1.0},
+    {"text": "But wait until Chapter 4, and a Ferris wheel photo reveals victim four: Zach, your motel neighbor.", "type": "bigtext", "big": "VICTIM 4", "small": "ZACH · YOUR MOTEL NEIGHBOR", "size": 170, "color": "orange", "motif": "ferris", "motif_alpha": 1.0},
+    {"text": "Follow for more Leonida secrets.", "type": "cta", "big": "FOLLOW", "button": "MORE SECRETS", "motif": "motel", "motif_alpha": 0.5}
+  ]
+}
