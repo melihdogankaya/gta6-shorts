@@ -1894,6 +1894,316 @@ def m_ferris(cr, t, k, a=1.0):
 MOTIFS.update({"tipline": m_tipline, "motel": m_motel, "lockers": m_lockers, "locker4": m_locker4, "pinkcar": m_pinkcar,
                "body23": m_body23, "mine": m_mine, "ferris": m_ferris})
 
+# ---- President's bunkers (original drawings) ----
+def code_pad(cr, t, k, a, code, kx, ky, start=0.1, speed=9, s=1.0):
+    """Generic wall/tree keypad that types `code`; LED turns green when complete."""
+    cr.save(); cr.translate(kx, ky); cr.scale(s, s)
+    rrect(cr, -130, -230, 260, 430, 24); cr.set_source_rgba(0.12, 0.14, 0.17, a); cr.fill_preserve(); cr.set_source_rgba(*TEAL, a); cr.set_line_width(5); cr.stroke()
+    n = min(len(code), int(max(0.0, k - start) * speed))
+    rrect(cr, -108, -205, 216, 70, 10); cr.set_source_rgba(0.03, 0.12, 0.10, a); cr.fill()
+    text(cr, code[:n] if n else "_", 0, -150, 50, ORANGE, FONT, stroke=0, alpha=a, maxw=200)
+    for i in range(12):
+        bx = -62 + (i % 3) * 62; by = -95 + (i // 3) * 62
+        lab = "123456789*0#"[i]; pressed = n > 0 and n < len(code) + 1 and lab == code[n - 1] and (t * 9) % 1 < 0.5
+        rrect(cr, bx - 24, by - 24, 48, 48, 8); cr.set_source_rgba(*(ORANGE if pressed else (0.30, 0.33, 0.38)), a); cr.fill()
+        text(cr, lab, bx, by + 12, 30, WHITE, FONT2, stroke=0, alpha=a)
+    led = (0.2, 0.9, 0.4) if n >= len(code) else RED
+    cr.new_path(); cr.arc(0, 170, 12, 0, 2 * math.pi); cr.set_source_rgba(*led, a); cr.fill()
+    cr.restore()
+    return n >= len(code)
+
+def tank(cr, t, a, cx, by, s=1.0):
+    """Generic Cold War style tank silhouette (original drawing, no real model)."""
+    cr.save(); cr.translate(cx, by); cr.scale(s, s)
+    olive, dark = (0.30, 0.36, 0.22), (0.16, 0.19, 0.12)
+    rrect(cr, -250, -90, 500, 90, 45); cr.set_source_rgba(*dark, a); cr.fill()  # tracks
+    for i in range(6):
+        wx = -200 + i * 80; rot = t * 4
+        cr.new_path(); cr.arc(wx, -45, 30, 0, 2 * math.pi); cr.set_source_rgba(0.36, 0.38, 0.32, a); cr.fill()
+        cr.new_path(); cr.move_to(wx + math.cos(rot) * 24, -45 + math.sin(rot) * 24); cr.line_to(wx - math.cos(rot) * 24, -45 - math.sin(rot) * 24)
+        cr.set_source_rgba(*dark, a); cr.set_line_width(5); cr.stroke()
+    cr.new_path(); cr.move_to(-270, -90); cr.line_to(-230, -150); cr.line_to(240, -150); cr.line_to(280, -90); cr.close_path(); cr.set_source_rgba(*olive, a); cr.fill()  # hull
+    cr.new_path(); cr.move_to(-120, -150); cr.curve_to(-110, -250, 110, -250, 130, -150); cr.close_path(); cr.set_source_rgba(0.34, 0.40, 0.25, a); cr.fill()  # turret
+    cr.rectangle(110, -212, 300, 22); cr.set_source_rgba(*olive, a); cr.fill()  # barrel
+    cr.rectangle(395, -218, 28, 34); cr.set_source_rgba(*dark, a); cr.fill()
+    cr.new_path(); cr.arc(-20, -250, 26, math.pi, 0); cr.set_source_rgba(*dark, a); cr.fill()  # hatch
+    star_path(cr, -160, -120, 20); cr.set_source_rgba(0.9, 0.9, 0.85, 0.8 * a); cr.fill()
+    cr.restore()
+
+def m_tank(cr, t, k, a=1.0):
+    """Hangar bay door rolls up, floodlights, a tank rolls out."""
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.10, 0.11, 0.12, a); cr.fill()
+    for j in range(0, W, 120):
+        cr.rectangle(j, base + 6, 60, 10); cr.set_source_rgba(*ORANGE, 0.6 * a); cr.fill()
+    cr.rectangle(40, 700, W - 80, base - 700); cr.set_source_rgba(0.22, 0.24, 0.26, a); cr.fill()  # bunker wall
+    cr.rectangle(110, 800, W - 220, base - 800); cr.set_source_rgba(0.02, 0.03, 0.04, a); cr.fill()  # bay
+    op = ease(k * 2.0)
+    g = cairo.LinearGradient(0, 800, 0, base); g.add_color_stop_rgba(0, 1, 0.9, 0.6, 0.05 * a); g.add_color_stop_rgba(1, 1, 0.9, 0.6, 0.30 * op * a)
+    cr.rectangle(110, 800, W - 220, base - 800); cr.set_source(g); cr.fill()
+    tank(cr, t, a, 470 + 60 * ease((k - 0.2) * 1.5), base - 20, 0.95)
+    dh = (base - 800) * (1 - op)  # door panel
+    cr.rectangle(110, 800, W - 220, dh); cr.set_source_rgba(0.45, 0.48, 0.44, a); cr.fill()
+    for y in range(800, int(800 + dh), 60):
+        cr.new_path(); cr.move_to(110, y); cr.line_to(W - 110, y); cr.set_source_rgba(0.30, 0.32, 0.30, a); cr.set_line_width(4); cr.stroke()
+    for x in (110, W - 110):  # hazard stripes on the frame
+        for j in range(0, base - 800, 60):
+            cr.rectangle(x - 18, 800 + j, 36, 30); cr.set_source_rgba(*(ORANGE if (j // 60) % 2 else INK), a); cr.fill()
+    bl = 0.6 + 0.4 * math.sin(t * 6)
+    for x in (200, W - 200):
+        cr.new_path(); cr.arc(x, 750, 22, 0, 2 * math.pi); cr.set_source_rgba(*RED, bl * a); cr.fill()
+
+def m_memorial(cr, t, k, a=1.0):
+    """Curved wall of memorial plaques at night; an old man sits slumped against it with a bottle."""
+    base = 1390
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.14, 0.13, 0.16, a); cr.fill()
+    for i in range(9):  # curved wall of plaques
+        ang = math.pi * (0.12 + 0.76 * i / 8)
+        x = 540 - math.cos(ang) * 470; y = 1000 - math.sin(ang) * 120
+        h = 330 + math.sin(ang) * 40
+        cr.rectangle(x - 52, y, 104, base - y); cr.set_source_rgba(0.55, 0.52, 0.48, a); cr.fill()
+        rrect(cr, x - 38, y + 30, 76, 96, 6); cr.set_source_rgba(0.75, 0.62, 0.30, a); cr.fill()
+        for j in range(3):
+            cr.rectangle(x - 26, y + 52 + j * 22, 52, 6); cr.set_source_rgba(0.40, 0.32, 0.14, a); cr.fill()
+    fl = 0.8 + 0.2 * math.sin(t * 9)  # candles / flowers at the base
+    for x in (300, 420, 660, 780):
+        cr.rectangle(x - 8, base - 40, 16, 40); cr.set_source_rgba(0.95, 0.92, 0.85, a); cr.fill()
+        cr.new_path(); cr.arc(x, base - 50, 9, 0, 2 * math.pi); cr.set_source_rgba(1, 0.75, 0.3, fl * a); cr.fill()
+    sx, sy = 560, base - 10  # seated old man silhouette
+    c = (0.04, 0.04, 0.06)
+    cr.new_path(); cr.arc(sx - 40, sy - 235, 36, 0, 2 * math.pi); cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.move_to(sx - 95, sy - 190); cr.curve_to(sx - 20, sy - 200, sx + 10, sy - 120, sx + 10, sy - 60); cr.line_to(sx - 100, sy - 60); cr.close_path(); cr.fill()
+    cr.new_path(); cr.move_to(sx - 20, sy - 70); cr.line_to(sx + 130, sy - 60); cr.line_to(sx + 140, sy); cr.line_to(sx + 105, sy); cr.line_to(sx + 100, sy - 30); cr.line_to(sx - 40, sy - 20); cr.close_path(); cr.fill()
+    cr.save(); cr.translate(sx + 60, sy - 110); cr.rotate(0.5 + 0.08 * math.sin(t * 1.5))  # bottle
+    rrect(cr, -14, -40, 28, 70, 8); cr.set_source_rgba(0.25, 0.55, 0.30, 0.9 * a); cr.fill(); cr.rectangle(-6, -62, 12, 26); cr.fill(); cr.restore()
+    for i in range(3):  # drunk "z" bubbles
+        p = (t * 0.5 + i / 3) % 1
+        text(cr, "?", sx - 10 + 40 * p, sy - 300 - 120 * p, 40 + 30 * p, TEAL, stroke=0, alpha=a * (1 - p))
+
+def m_blueprint(cr, t, k, a=1.0):
+    """Projector beam throws a fallout-shelter blueprint on the wall; a tape recorder plays."""
+    sx, sy, sw, sh = 150, 720, 780, 470
+    cr.rectangle(sx, sy, sw, sh); cr.set_source_rgba(0.90, 0.92, 0.95, 0.12 * a); cr.fill()
+    p = ease(k * 2.5)
+    cr.save(); cr.rectangle(sx, sy, sw, sh); cr.clip()
+    cr.set_source_rgba(*TEAL, 0.9 * a * p); cr.set_line_width(5)
+    rooms = [(200, 790, 220, 150), (420, 790, 180, 150), (600, 790, 280, 320), (200, 940, 400, 170)]
+    for (x, y, w, h) in rooms: cr.rectangle(x, y, w, h); cr.stroke()
+    cr.set_line_width(2)
+    for i in range(0, sw, 40):
+        cr.new_path(); cr.move_to(sx + i, sy); cr.line_to(sx + i, sy + sh); cr.set_source_rgba(*TEAL, 0.15 * a * p); cr.stroke()
+    cr.new_path(); cr.arc(740, 950, 60, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.9 * a * p); cr.set_line_width(6); cr.stroke()
+    text(cr, "SHELTER", 310, 1060, 40, WHITE, FONT2, stroke=0, alpha=a * p)
+    cr.restore()
+    g = cairo.LinearGradient(540, 1330, 540, 1190); g.add_color_stop_rgba(0, 1, 1, 0.9, 0.35 * a); g.add_color_stop_rgba(1, 1, 1, 0.9, 0.05 * a)
+    cr.new_path(); cr.move_to(500, 1330); cr.line_to(sx, sy + sh); cr.line_to(sx + sw, sy + sh); cr.line_to(580, 1330); cr.close_path(); cr.set_source(g); cr.fill()
+    cr.rectangle(0, 1370, W, H - 1370); cr.set_source_rgba(0.20, 0.13, 0.08, a); cr.fill()  # table
+    rrect(cr, 440, 1300, 200, 80, 14); cr.set_source_rgba(0.25, 0.27, 0.30, a); cr.fill()  # projector
+    cr.new_path(); cr.arc(540, 1330, 26, 0, 2 * math.pi); cr.set_source_rgba(1, 1, 0.9, a); cr.fill()
+    rrect(cr, 740, 1290, 220, 90, 10); cr.set_source_rgba(0.12, 0.12, 0.14, a); cr.fill()  # tape recorder
+    for rx in (800, 900):
+        cr.new_path(); cr.arc(rx, 1330, 22, 0, 2 * math.pi); cr.set_source_rgba(0.6, 0.6, 0.62, a); cr.fill()
+        ang = t * 5; cr.new_path(); cr.move_to(rx, 1330); cr.line_to(rx + math.cos(ang) * 20, 1330 + math.sin(ang) * 20); cr.set_source_rgba(*INK, a); cr.set_line_width(4); cr.stroke()
+    for i in range(3):
+        r = 30 + ((t * 60 + i * 30) % 90)
+        cr.new_path(); cr.arc(850, 1290, r, -math.pi * 0.8, -math.pi * 0.2); cr.set_source_rgba(*ORANGE, a * 0.7 * (1 - r / 120)); cr.set_line_width(4); cr.stroke()
+
+def m_bunkerdoor(cr, t, k, a=1.0):
+    """Small rocky island with a round graffiti-covered bunker door and a keypad typing 010317."""
+    cr.rectangle(0, 1340, W, H - 1340); cr.set_source_rgba(0.03, 0.18, 0.26, a); cr.fill()
+    for i in range(5):
+        y = 1360 + i * 24; x = (t * 40 + i * 90) % 200
+        for j in range(-1, 7):
+            cr.new_path(); cr.move_to(x + j * 200, y); cr.line_to(x + j * 200 + 80, y); cr.set_source_rgba(0.6, 0.9, 1, 0.25 * a); cr.set_line_width(3); cr.stroke()
+    cr.new_path(); cr.move_to(60, 1350); cr.curve_to(140, 900, 820, 880, 1020, 1350); cr.close_path(); cr.set_source_rgba(0.32, 0.30, 0.27, a); cr.fill()
+    cx, cy, r = 440, 1160, 170  # round door
+    cr.new_path(); cr.arc(cx, cy, r + 26, 0, 2 * math.pi); cr.set_source_rgba(0.20, 0.20, 0.20, a); cr.fill()
+    cr.new_path(); cr.arc(cx, cy, r, 0, 2 * math.pi); cr.set_source_rgba(0.50, 0.52, 0.52, a); cr.fill()
+    for i in range(8):
+        ang = i * math.pi / 4
+        cr.new_path(); cr.arc(cx + math.cos(ang) * (r - 24), cy + math.sin(ang) * (r - 24), 9, 0, 2 * math.pi); cr.set_source_rgba(0.30, 0.30, 0.32, a); cr.fill()
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)  # graffiti scribbles
+    for (c, pts) in ((PINK, [(350, 1100), (390, 1060), (420, 1120), (470, 1070), (520, 1110)]), (TEAL, [(340, 1210), (400, 1250), (460, 1200), (530, 1240)]), (ORANGE, [(380, 1160), (430, 1150), (480, 1175)])):
+        cr.new_path(); cr.move_to(*pts[0])
+        for p in pts[1:]: cr.line_to(*p)
+        cr.set_source_rgba(*c, 0.8 * a); cr.set_line_width(10); cr.stroke()
+    ok = code_pad(cr, t, k, a, "010317", 780, 1090, start=0.15, speed=10, s=0.72)
+    if ok:
+        pr = 0.5 + 0.5 * math.sin(t * 6)
+        cr.new_path(); cr.arc(cx, cy, r + 40, 0, 2 * math.pi); cr.set_source_rgba(0.2, 0.9, 0.4, 0.7 * pr * a); cr.set_line_width(8); cr.stroke()
+
+def m_alienphoto(cr, t, k, a=1.0):
+    """Framed old photo: a suited man shaking hands with a grey alien on a mountain peak."""
+    kk = back(k * 2.5)
+    cr.save(); cr.translate(540, 1060); cr.rotate(-0.04 + 0.02 * math.sin(t)); cr.scale(0.8 + 0.2 * kk, 0.8 + 0.2 * kk)
+    rrect(cr, -330, -300, 660, 600, 14); cr.set_source_rgba(0.42, 0.27, 0.12, a); cr.fill()
+    cr.rectangle(-290, -260, 580, 520); cr.set_source_rgba(0.93, 0.90, 0.82, a); cr.fill()
+    cr.rectangle(-270, -240, 540, 440); cr.set_source_rgba(0.08, 0.10, 0.16, a); cr.fill()
+    random.seed(3)
+    for _ in range(30):
+        cr.new_path(); cr.arc(random.uniform(-260, 260), random.uniform(-230, -20), random.uniform(1, 3), 0, 2 * math.pi); cr.set_source_rgba(1, 1, 0.9, 0.7 * a); cr.fill()
+    cr.new_path(); cr.move_to(-270, 200); cr.line_to(-120, -20); cr.line_to(-40, 40); cr.line_to(60, -90); cr.line_to(270, 200); cr.close_path()
+    cr.set_source_rgba(0.30, 0.32, 0.36, a); cr.fill()
+    cr.new_path(); cr.move_to(20, -40); cr.line_to(60, -90); cr.line_to(100, -40); cr.close_path(); cr.set_source_rgba(0.9, 0.92, 0.95, a); cr.fill()
+    dk = (0.03, 0.04, 0.06)
+    cr.new_path(); cr.arc(-80, 30, 28, 0, 2 * math.pi); cr.set_source_rgba(*dk, a); cr.fill()  # man
+    cr.new_path(); cr.move_to(-125, 190); cr.line_to(-115, 70); cr.curve_to(-100, 55, -60, 55, -45, 70); cr.line_to(-35, 190); cr.close_path(); cr.fill()
+    cr.new_path(); cr.move_to(-50, 95); cr.line_to(0, 115); cr.set_line_width(16); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.stroke()
+    gr = (0.62, 0.70, 0.66)  # grey alien
+    cr.save(); cr.translate(70, 20); cr.scale(1, 1.25); cr.new_path(); cr.arc(0, 0, 38, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*gr, a); cr.fill()
+    for ex in (-15, 15):
+        cr.save(); cr.translate(70 + ex, 25); cr.rotate(0.5 if ex < 0 else -0.5); cr.scale(1, 0.55); cr.new_path(); cr.arc(0, 0, 14, 0, 2 * math.pi); cr.restore(); cr.set_source_rgba(*INK, a); cr.fill()
+    cr.new_path(); cr.move_to(45, 190); cr.line_to(55, 80); cr.curve_to(62, 66, 80, 66, 88, 80); cr.line_to(98, 190); cr.close_path(); cr.set_source_rgba(*gr, a); cr.fill()
+    cr.new_path(); cr.move_to(55, 100); cr.line_to(5, 115); cr.set_line_width(10); cr.stroke()
+    gl = 0.5 + 0.5 * math.sin(t * 5)
+    cr.new_path(); cr.arc(2, 115, 26, 0, 2 * math.pi); cr.set_source_rgba(*TEAL, 0.35 * gl * a); cr.fill()
+    text(cr, "CLASSIFIED", 0, 245, 34, RED, FONT, stroke=0, alpha=a)
+    cr.restore()
+
+def m_redphone(cr, t, k, a=1.0):
+    """Red desk phone rattling; a radio beside it reads out four numbers."""
+    cr.rectangle(0, 1330, W, H - 1330); cr.set_source_rgba(0.25, 0.15, 0.09, a); cr.fill()
+    rg = ease(k * 4) * (1 - ease((k - 0.45) * 5))
+    sh = math.sin(t * 45) * 7 * rg
+    cr.save(); cr.translate(300 + sh, 1250)
+    cr.new_path(); cr.move_to(-150, 80); cr.line_to(-110, -40); cr.line_to(110, -40); cr.line_to(150, 80); cr.close_path(); cr.set_source_rgba(0.80, 0.08, 0.10, a); cr.fill()
+    lift = ease((k - 0.4) * 4) * 90
+    cr.save(); cr.translate(0, -lift); cr.rotate(-0.25 * lift / 90)
+    rrect(cr, -170, -100, 340, 60, 30); cr.set_source_rgba(0.90, 0.12, 0.14, a); cr.fill()
+    cr.restore()
+    cr.new_path(); cr.arc(0, 25, 50, 0, 2 * math.pi); cr.set_source_rgba(0.95, 0.90, 0.85, a); cr.fill()
+    for i in range(10):
+        ang = i * 2 * math.pi / 10
+        cr.new_path(); cr.arc(math.cos(ang) * 34, 25 + math.sin(ang) * 34, 7, 0, 2 * math.pi); cr.set_source_rgba(*INK, a); cr.fill()
+    cr.restore()
+    for i in range(2):
+        if rg > 0.05:
+            r = 190 + ((t * 200 + i * 60) % 120)
+            cr.new_path(); cr.arc(300, 1220, r, -math.pi * 0.85, -math.pi * 0.15); cr.set_source_rgba(*RED, a * rg * (1 - (r - 190) / 120)); cr.set_line_width(6); cr.stroke()
+    rx, ry = 790, 1190  # radio
+    rrect(cr, rx - 190, ry - 130, 380, 260, 20); cr.set_source_rgba(0.40, 0.30, 0.20, a); cr.fill()
+    rrect(cr, rx - 160, ry - 100, 320, 90, 10); cr.set_source_rgba(0.03, 0.12, 0.10, a); cr.fill()
+    code = "5297"; n = min(4, int(max(0.0, k - 0.45) * 9))
+    text(cr, " ".join(code[:n]) if n else "...", rx, ry - 35, 60, ORANGE, FONT, stroke=0, alpha=a)
+    for j in range(5):
+        cr.new_path(); cr.move_to(rx - 150, ry + 20 + j * 18); cr.line_to(rx + 20, ry + 20 + j * 18); cr.set_source_rgba(0.2, 0.15, 0.1, a); cr.set_line_width(6); cr.stroke()
+    for dx in (80, 140):
+        cr.new_path(); cr.arc(rx + dx, ry + 60, 24, 0, 2 * math.pi); cr.set_source_rgba(0.85, 0.80, 0.70, a); cr.fill()
+    cr.new_path(); cr.move_to(rx + 120, ry - 130); cr.line_to(rx + 180, ry - 300); cr.set_source_rgba(0.75, 0.75, 0.78, a); cr.set_line_width(5); cr.stroke()
+
+def m_safe(cr, t, k, a=1.0):
+    """Wall safe: four number wheels shuffle 5297 into 2975, then the door swings open on a glow."""
+    cx, cy = 540, 1090
+    rrect(cr, cx - 320, cy - 300, 640, 600, 30); cr.set_source_rgba(0.20, 0.22, 0.25, a); cr.fill()
+    op = ease((k - 0.6) * 3)
+    if op > 0:
+        g = cairo.RadialGradient(cx, cy, 20, cx, cy, 300); g.add_color_stop_rgba(0, 1, 0.85, 0.5, 0.8 * a); g.add_color_stop_rgba(1, 1, 0.85, 0.5, 0.1 * a)
+        rrect(cr, cx - 280, cy - 260, 560, 520, 20); cr.set_source(g); cr.fill()
+    cr.save(); cr.translate(cx - 280, 0); cr.scale(1 - 0.75 * op, 1); cr.translate(-(cx - 280), 0)
+    rrect(cr, cx - 280, cy - 260, 560, 520, 20); cr.set_source_rgba(0.42, 0.45, 0.48, a); cr.fill_preserve(); cr.set_source_rgba(0.28, 0.30, 0.32, a); cr.set_line_width(8); cr.stroke()
+    src, dst = "5297", "2975"
+    m = ease((k - 0.15) * 3)
+    for i, ch in enumerate(src):
+        j = dst.index(ch)
+        x = cx - 180 + (i + (j - i) * m) * 120; y = cy - 90 - math.sin(m * math.pi) * 60 * (1 if (j - i) > 0 else -1)
+        rrect(cr, x - 48, y - 62, 96, 124, 12); cr.set_source_rgba(*INK, a); cr.fill()
+        text(cr, ch, x, y + 30, 86, ORANGE if m > 0.95 else WHITE, FONT, stroke=0, alpha=a)
+    cr.new_path(); cr.arc(cx, cy + 130, 70, 0, 2 * math.pi); cr.set_source_rgba(0.30, 0.32, 0.34, a); cr.fill()
+    for i in range(3):
+        ang = t * 0.5 + i * 2 * math.pi / 3
+        cr.new_path(); cr.move_to(cx, cy + 130); cr.line_to(cx + math.cos(ang) * 90, cy + 130 + math.sin(ang) * 90); cr.set_source_rgba(0.75, 0.78, 0.80, a); cr.set_line_width(12); cr.stroke()
+    cr.restore()
+
+def m_obsess(cr, t, k, a=1.0):
+    """Old pistol on a cloth; a photo of a dark field with an X flips to show OBSESS on the back."""
+    cr.rectangle(0, 1150, W, H - 1150); cr.set_source_rgba(0.35, 0.08, 0.10, a); cr.fill()
+    cr.save(); cr.translate(250, 1250); cr.rotate(-0.12)  # generic old pistol silhouette
+    c = (0.18, 0.18, 0.20)
+    cr.new_path(); cr.move_to(-150, -40); cr.line_to(130, -40); cr.line_to(130, -5); cr.line_to(-40, -5); cr.line_to(-60, 90); cr.line_to(-120, 90); cr.line_to(-110, -5); cr.line_to(-150, -5); cr.close_path()
+    cr.set_source_rgba(*c, a); cr.fill()
+    cr.new_path(); cr.arc(-50, 10, 22, 0, math.pi); cr.set_source_rgba(*c, a); cr.set_line_width(6); cr.stroke()
+    for gy in (20, 45, 70):
+        cr.new_path(); cr.move_to(-112, gy); cr.line_to(-66, gy); cr.set_source_rgba(0.45, 0.30, 0.15, a); cr.set_line_width(5); cr.stroke()
+    cr.restore()
+    text(cr, "1922", 250, 1120, 50, ORANGE, FONT, stroke=6, alpha=a)
+    fk = ease((k - 0.35) * 3)  # photo flip
+    sx = abs(math.cos(fk * math.pi))
+    back_side = fk > 0.5
+    cr.save(); cr.translate(700, 1050); cr.rotate(0.06); cr.scale(max(0.02, sx), 1)
+    cr.rectangle(-220, -260, 440, 480); cr.set_source_rgba(0.95, 0.93, 0.86, a); cr.fill()
+    if not back_side:
+        cr.rectangle(-190, -230, 380, 360); cr.set_source_rgba(0.05, 0.08, 0.06, a); cr.fill()
+        cr.new_path(); cr.move_to(-190, 40); cr.curve_to(-60, 0, 60, 20, 190, -10); cr.line_to(190, 130); cr.line_to(-190, 130); cr.close_path(); cr.set_source_rgba(0.08, 0.14, 0.08, a); cr.fill()
+        cr.set_source_rgba(*RED, a); cr.set_line_width(12); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.new_path(); cr.move_to(-30, 30); cr.line_to(30, 90); cr.move_to(30, 30); cr.line_to(-30, 90); cr.stroke()
+    else:
+        cr.scale(-1 if fk < 0.5 else 1, 1)
+        text(cr, "OBSESS", 0, 20, 96, RED, FONT, stroke=0, alpha=a)
+        cr.new_path(); cr.move_to(-160, 60); cr.line_to(160, 50); cr.set_source_rgba(*RED, 0.8 * a); cr.set_line_width(6); cr.stroke()
+    cr.restore()
+
+def m_hatch(cr, t, k, a=1.0):
+    """Forest floor: square metal hatch in the leaves, a keypad fixed to a tree types OBSESS as 085355."""
+    base = 1380
+    cr.rectangle(0, base - 40, W, H - base + 40); cr.set_source_rgba(0.08, 0.12, 0.07, a); cr.fill()
+    cr.rectangle(760, 700, 130, base - 700); cr.set_source_rgba(0.22, 0.15, 0.10, a); cr.fill()  # trunk
+    for y in range(720, base, 70):
+        cr.new_path(); cr.move_to(770, y); cr.curve_to(800, y + 20, 850, y - 10, 880, y + 15); cr.set_source_rgba(0.14, 0.09, 0.06, a); cr.set_line_width(4); cr.stroke()
+    ok = code_pad(cr, t, k, a, "085355", 825, 1020, start=0.25, speed=10, s=0.62)
+    op = ease((k - 0.75) * 4)
+    hx, hy = 360, 1350  # hatch (perspective)
+    cr.new_path(); cr.move_to(hx - 220, hy + 60); cr.line_to(hx - 160, hy - 60); cr.line_to(hx + 160, hy - 60); cr.line_to(hx + 220, hy + 60); cr.close_path()
+    cr.set_source_rgba(0.35, 0.38, 0.40, a); cr.fill()
+    if op > 0:
+        cr.new_path(); cr.move_to(hx - 190, hy + 45); cr.line_to(hx - 140, hy - 45); cr.line_to(hx + 140, hy - 45); cr.line_to(hx + 190, hy + 45); cr.close_path()
+        cr.set_source_rgba(0.9, 1, 0.9, 0.5 * op * a); cr.fill()
+        cr.new_path(); cr.move_to(hx - 140, hy - 45); cr.line_to(hx - 140, hy - 45 - 260 * op); cr.line_to(hx + 140, hy - 45 - 260 * op); cr.line_to(hx + 140, hy - 45); cr.close_path()
+        cr.set_source_rgba(0.45, 0.48, 0.50, a); cr.fill()
+    for i in range(12):  # leaves
+        random.seed(90 + i); lx = random.uniform(40, 1040); ly = random.uniform(base - 30, base + 80)
+        cr.save(); cr.translate(lx, ly); cr.rotate(random.uniform(0, 3)); cr.scale(1, 0.5); cr.new_path(); cr.arc(0, 0, 18, 0, 2 * math.pi); cr.restore()
+        cr.set_source_rgba(0.55, 0.35, 0.12, 0.8 * a); cr.fill()
+    # letter -> digit mapping card
+    L, D = "OBSESS", "085355"
+    for i in range(6):
+        x = 120 + i * 100; y = 820
+        rrect(cr, x - 42, y - 48, 84, 96, 10); cr.set_source_rgba(*INK, 0.85 * a); cr.fill()
+        m = ease((k - 0.1 - i * 0.08) * 4)
+        text(cr, L[i] if m < 0.5 else D[i], x, y + 24, 66, RED if m < 0.5 else ORANGE, FONT, stroke=0, alpha=a)
+
+def m_tvchair(cr, t, k, a=1.0):
+    """Dark control room: a lone chair faces an old TV showing a hypnotic spiral."""
+    base = 1400
+    cr.rectangle(0, base, W, H - base); cr.set_source_rgba(0.06, 0.06, 0.08, a); cr.fill()
+    tx, ty = 540, 960
+    g = cairo.RadialGradient(tx, ty, 40, tx, ty, 520); g.add_color_stop_rgba(0, *TEAL, 0.25 * a); g.add_color_stop_rgba(1, *TEAL, 0)
+    cr.set_source(g); cr.paint()
+    rrect(cr, tx - 250, ty - 200, 500, 380, 30); cr.set_source_rgba(0.30, 0.25, 0.20, a); cr.fill()
+    cr.save(); rrect(cr, tx - 210, ty - 165, 360, 310, 40); cr.clip()
+    cr.set_source_rgba(0.85, 0.95, 0.95, a); cr.paint()
+    cr.translate(tx - 30, ty - 10); cr.rotate(t * 2.5)
+    cr.new_path()
+    for i in range(300):
+        ang = i * 0.12; r = i * 0.9
+        (cr.move_to if i == 0 else cr.line_to)(math.cos(ang) * r, math.sin(ang) * r)
+    cr.set_source_rgba(*INK, a); cr.set_line_width(12); cr.stroke()
+    cr.restore()
+    for j in range(2):
+        cr.new_path(); cr.arc(tx + 195, ty - 90 + j * 70, 18, 0, 2 * math.pi); cr.set_source_rgba(0.6, 0.55, 0.5, a); cr.fill()
+    for lx in (tx - 180, tx + 180):
+        cr.new_path(); cr.move_to(lx, ty + 180); cr.line_to(lx + (lx - tx) * 0.2, ty + 260); cr.set_source_rgba(0.2, 0.18, 0.15, a); cr.set_line_width(10); cr.stroke()
+    c = (0.02, 0.02, 0.03)  # chair silhouette (back view)
+    cr.rectangle(400, 1170, 280, 200); cr.set_source_rgba(*c, a); cr.fill()
+    cr.rectangle(380, 1330, 320, 40); cr.fill()
+    for lx in (400, 660):
+        cr.rectangle(lx, 1370, 20, 40); cr.fill()
+    for i in range(2):
+        rr = ((t * 80 + i * 60) % 120) + 200
+        cr.new_path(); cr.arc(tx - 30, ty - 10, rr, 0, 2 * math.pi); cr.set_source_rgba(*PINK, 0.25 * a * (1 - (rr - 200) / 120)); cr.set_line_width(4); cr.stroke()
+
+MOTIFS.update({"tank": m_tank, "memorial": m_memorial, "blueprint": m_blueprint, "bunkerdoor": m_bunkerdoor, "alienphoto": m_alienphoto,
+               "redphone": m_redphone, "safe": m_safe, "obsess": m_obsess, "hatch": m_hatch, "tvchair": m_tvchair})
+
 # ---------------- scene layouts ----------------
 def s_hook(cr, sc, t, k):
     text(cr, sc.get("title", ""), W / 2, 330, 110, col(sc.get("title_color"), TEAL), maxw=W - 120, stroke=14)

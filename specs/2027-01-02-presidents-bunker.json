@@ -1,0 +1,20 @@
+{
+  "slug": "2027-01-02-presidents-bunker",
+  "theme": "city",
+  "voice": "am_michael",
+  "speed": 1.1,
+  "highlight": ["drunk", "free", "tank", "jose", "bermudez", "friends", "freedom", "memorial", "really", "happened", "russo", "russo's", "birthday", "january", "3rd", "sharktooth", "island", "three", "codes", "alien", "mount", "chiliad", "red", "phone", "radio", "protocol", "safe", "pistol", "obsess", "numbers", "big", "pine", "hatch", "black", "site", "cold", "war", "tv", "chair", "stranger", "part"],
+  "scenes": [
+    {"text": "In GTA 6, a drunk old man can get you a free tank.", "type": "hook", "title": "GTA 6", "subtitle": "THE PRESIDENT'S BUNKERS", "pill": "FREE TANK", "motif": "tank", "motif_alpha": 1.0},
+    {"text": "Ask Jose Bermudez at Vice City's Friends of Freedom memorial what really happened.", "say": "Ask Hosay Bermudez at Vice City's Friends of Freedom memorial what really happened.", "type": "bigtext", "big": "WHAT REALLY HAPPENED?", "small": "FRIENDS OF FREEDOM MEMORIAL", "size": 110, "color": "teal", "motif": "memorial", "motif_alpha": 1.0},
+    {"text": "His apartment gives President Russo's birthday: January 3rd, 1917.", "say": "His apartment gives President Russo's birthday: January third, nineteen seventeen.", "type": "bigtext", "big": "01 · 03 · 17", "small": "RUSSO'S BIRTHDAY", "size": 170, "color": "orange", "motif": "blueprint", "motif_alpha": 1.0},
+    {"text": "That's the door code to a bunker on Sharktooth Island, and it's only the first of three codes.", "type": "bigtext", "big": "CODE 1 OF 3", "small": "SHARKTOOTH ISLAND BUNKER", "size": 150, "color": "teal", "theme": "ocean", "motif": "bunkerdoor", "motif_alpha": 1.0},
+    {"text": "Inside, a photo shows Russo meeting an alien on Mount Chiliad.", "say": "Inside, a photo shows Russo meeting an alien on Mount Chilly-add.", "type": "bigtext", "big": "MOUNT CHILIAD", "small": "THE PRESIDENT MET AN ALIEN", "size": 140, "color": "pink", "motif": "alienphoto", "motif_alpha": 1.0, "dark": true},
+    {"text": "The red phone leads to a radio reading four numbers.", "type": "bigtext", "big": "5 2 9 7", "small": "THE RADIO CODE", "size": 180, "color": "orange", "motif": "redphone", "motif_alpha": 1.0},
+    {"text": "Protocol 2 reorders them, and the safe opens.", "say": "Protocol two reorders them, and the safe opens.", "type": "bigtext", "big": "2975", "small": "CODE 2 OF 3 · PROTOCOL #2", "size": 190, "color": "teal", "motif": "safe", "motif_alpha": 1.0},
+    {"text": "Inside: Russo's 1922 pistol, and a photo marked with one word. OBSESS.", "say": "Inside: Russo's nineteen twenty-two pistol, and a photo marked with one word. Obsess.", "type": "bigtext", "big": "OBSESS", "small": "WRITTEN ON THE BACK", "size": 190, "color": "pink", "motif": "obsess", "motif_alpha": 1.0},
+    {"text": "Spell OBSESS in numbers on a keypad in the Big Pine woods.", "say": "Spell obsess in numbers on a keypad in the Big Pine woods.", "type": "bigtext", "big": "085355", "small": "CODE 3 OF 3 · BIG PINE", "size": 180, "color": "orange", "theme": "night", "motif": "hatch", "motif_alpha": 1.0},
+    {"text": "A hatch opens to a secret black site, and a Cold War tank.", "type": "bigtext", "big": "FREE TANK", "small": "SECRET BLACK SITE", "size": 170, "color": "teal", "motif": "tank", "motif_alpha": 1.0},
+    {"text": "But a TV chair down there starts something stranger. Part 2 soon.", "say": "But a TV chair down there starts something stranger. Part two soon.", "type": "cta", "big": "PART 2", "button": "THE TV CHAIR", "motif": "tvchair", "motif_alpha": 1.0}
+  ]
+}
